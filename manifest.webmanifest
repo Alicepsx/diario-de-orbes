@@ -1,0 +1,14 @@
+{
+  "name": "Diario de orbes",
+  "short_name": "Diario",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#210a40",
+  "theme_color": "#5519b0",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

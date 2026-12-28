@@ -1,0 +1,87 @@
+// Todo se guarda solo en este dispositivo.
+// Entrada: { id, fecha, emociones[], tipo: voz|texto|charla|compania, texto, mensajes? }
+import { toast } from './util.js';
+import { nativo, Diario, Archivos, Compartir } from './nativo.js';
+import * as boveda from './boveda.js';
+import { entregar } from './util.js';
+
+const almacen = nativo ? Diario : boveda;
+
+// El diario vive cifrado; se abre una vez al arrancar y se trabaja con esta copia.
+let memoria = null;
+let escritura = Promise.resolve();
+try { memoria = (await almacen.leerTodo()).datos; } catch (e) {
+  console.error(e);
+  document.getElementById('vista').textContent = 'No pude abrir tu diario. No se ha borrado nada. Cierra la app y vuelve a abrirla. En el navegador, revisa que no estés en una ventana privada.';
+  await new Promise(() => {}); // no seguimos: escribir encima podría perder entradas
+}
+export const escrito = () => escritura;
+
+// Si el diario está abierto en dos pestañas, las dos ven lo mismo.
+const otras = !nativo && 'BroadcastChannel' in window ? new BroadcastChannel('diario') : null;
+if (otras) otras.onmessage = ({ data }) => { if (data.texto == null) delete memoria[data.clave]; else memoria[data.clave] = data.texto; };
+
+export function leer(clave, defecto) {
+  try { return JSON.parse(memoria[clave] ?? null) ?? defecto; } catch { return defecto; }
+}
+export function guardar(clave, valor) {
+  const texto = valor == null ? null : JSON.stringify(valor);
+  if (texto == null) delete memoria[clave]; else memoria[clave] = texto;
+  escritura = almacen.guardar({ clave, valor: texto }).then(() => otras?.postMessage({ clave, texto })).catch(e => {
+    console.error(e);
+    toast('No se pudo guardar. Haz una copia en Ajustes.');
+  });
+  return true;
+}
+export const entradas = () => leer('entradas', []).sort((a, b) => b.fecha.localeCompare(a.fecha));
+export function guardarEntrada(e) {
+  const todas = entradas().filter(x => x.id !== e.id);
+  return guardar('entradas', [...todas, e]);
+}
+export const borrarEntrada = id => guardar('entradas', entradas().filter(x => x.id !== id));
+
+const AJUSTES = { voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
+export const ajustes = { ...AJUSTES, ...leer('ajustes', {}) };
+export function ajustar(cambios) {
+  Object.assign(ajustes, cambios);
+  guardar('ajustes', ajustes);
+  aplicarAjustes();
+}
+export function aplicarAjustes() {
+  const r = document.documentElement;
+  r.toggleAttribute('data-quieto', ajustes.quieto);
+  r.dataset.tema = ajustes.tema;
+  r.style.setProperty('--escala', ajustes.escala);
+}
+
+export async function exportar() {
+  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas() }, null, 2);
+  const nombre = `diario-${new Date().toISOString().slice(0, 10)}.json`;
+  if (nativo) {
+    const sitio = { path: nombre, directory: 'CACHE' };
+    try {
+      const { uri } = await Archivos.writeFile({ ...sitio, data: texto, encoding: 'utf8' });
+      await Compartir.share({ title: nombre, files: [uri], dialogTitle: 'Guardar copia del diario' });
+    } catch (e) {
+      if (!/cancel/i.test(e.message)) { console.error(e); toast('No se pudo crear la copia.'); }
+    }
+    return;
+  }
+  await entregar(nombre, texto, 'application/json');
+}
+export function importar(texto) {
+  const datos = JSON.parse(texto);
+  if (datos.app !== 'diario-de-orbes' || !Array.isArray(datos.entradas)) throw new Error('formato');
+  const TIPOS = ['voz', 'texto', 'charla', 'compania'];
+  const buenas = datos.entradas
+    .filter(e => e && typeof e.id === 'string' && typeof e.texto === 'string' && !isNaN(Date.parse(e.fecha)))
+    .map(e => ({
+      id: e.id, fecha: new Date(e.fecha).toISOString(), texto: e.texto,
+      tipo: TIPOS.includes(e.tipo) ? e.tipo : 'texto',
+      emociones: Array.isArray(e.emociones) ? e.emociones.filter(x => typeof x === 'string') : [],
+      ...(Array.isArray(e.mensajes) && { mensajes: e.mensajes.filter(m => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string') }),
+    }));
+  const ids = new Set(buenas.map(e => e.id));
+  if (!guardar('entradas', [...entradas().filter(e => !ids.has(e.id)), ...buenas])) throw new Error('espacio');
+  return buenas.length;
+}
