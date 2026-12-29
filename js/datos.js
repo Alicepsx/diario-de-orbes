@@ -40,7 +40,7 @@ export function guardarEntrada(e) {
 }
 export const borrarEntrada = id => guardar('entradas', entradas().filter(x => x.id !== id));
 
-const AJUSTES = { accesible: false, modoComunicar: 'escribir', decirPalabra: true, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
+const AJUSTES = { accesible: false, vozPrecisa: null, modoComunicar: 'escribir', decirPalabra: true, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
 export const ajustes = { ...AJUSTES, ...leer('ajustes', {}) };
 export function ajustar(cambios) {
   Object.assign(ajustes, cambios);

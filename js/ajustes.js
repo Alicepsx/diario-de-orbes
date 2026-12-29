@@ -2,6 +2,7 @@ import { h, toast, avisar } from './util.js';
 import { ajustes, ajustar, exportar, importar, guardar } from './datos.js';
 import { MODELOS, activar, apagar, estado, alCambiarIA, cancelarDescarga, borrarModelos } from './ia.js';
 import { hablar, dictado } from './voz.js';
+import { vozPrecisa, olvidarFalloDeVoz } from './voz-local.js';
 import { nativo, iphone } from './nativo.js';
 import { escrito } from './datos.js';
 import { tenir } from './hoy.js';
@@ -53,7 +54,9 @@ export function vistaAjustes(ir) {
     h('section', { class: 'panel' }, h('h2', {}, 'Conversar con Qwen'), h('p', { class: 'nota' }, 'Es una IA pequeña que corre en tu equipo. Puede equivocarse y no reemplaza a un profesional.'), ia),
     h('section', { class: 'panel' }, h('h2', {}, 'Voz'),
       casilla('Leer las respuestas en voz alta', 'voz', ajustes.voz, v => ajustar({ voz: v })),
-      lista('Velocidad', 'velocidad', [[.8, 'Lenta'], [1, 'Normal'], [1.2, 'Rápida']], ajustes.velocidad, v => { ajustar({ velocidad: +v }); hablar('Así sueno ahora.', true); })),
+      lista('Velocidad', 'velocidad', [[.8, 'Lenta'], [1, 'Normal'], [1.2, 'Rápida']], ajustes.velocidad, v => { ajustar({ velocidad: +v }); hablar('Así sueno ahora.', true); }),
+      iphone && casilla('Entender mejor lo que digo', 'voz-precisa', vozPrecisa(), v => { olvidarFalloDeVoz(); ajustar({ vozPrecisa: v }); }),
+      iphone && h('p', { class: 'nota' }, 'Usa un modelo de voz más grande: se equivoca menos, descarga unos 240 MB y tarda más en escribir. Si la app se cierra sola, apágalo.')),
     h('section', { class: 'panel' }, h('h2', {}, 'Accesibilidad'),
       casilla('Activar accesibilidad', 'accesible', ajustes.accesible, v => ajustar({ accesible: v })),
       h('p', { class: 'nota' }, 'De una vez: texto más grande, más contraste, botones más grandes, marcas ✓ en lo elegido, avisos que se ven y vibran, y poder escribir en las conversaciones.')),
