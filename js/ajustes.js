@@ -56,7 +56,7 @@ export function vistaAjustes(ir) {
       lista('Velocidad', 'velocidad', [[.8, 'Lenta'], [1, 'Normal'], [1.2, 'Rápida']], ajustes.velocidad, v => { ajustar({ velocidad: +v }); hablar('Así sueno ahora.', true); })),
     h('section', { class: 'panel' }, h('h2', {}, 'Accesibilidad'),
       casilla('Activar accesibilidad', 'accesible', ajustes.accesible, v => ajustar({ accesible: v })),
-      h('p', { class: 'nota' }, 'De una vez: texto más grande, más contraste, botones más grandes, marcas ✓ en lo elegido, avisos que se ven y vibran, y poder escribir en Conversar.')),
+      h('p', { class: 'nota' }, 'De una vez: texto más grande, más contraste, botones más grandes, marcas ✓ en lo elegido, avisos que se ven y vibran, y poder escribir en las conversaciones.')),
     h('section', { class: 'panel' }, h('h2', {}, 'Pantalla'),
       casilla('Dejar los orbes quietos', 'quieto', ajustes.quieto, v => ajustar({ quieto: v })),
       lista('Tamaño del texto', 'escala', [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Muy grande']], ajustes.escala, v => ajustar({ escala: +v })),

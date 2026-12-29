@@ -14,7 +14,7 @@ export function vistaCalendario(ir, { dia } = {}) {
   let mes = new Date(+elegido.slice(0, 4), elegido.slice(5, 7) - 1, 1);
   const deDia = d => [...new Set((porDia.get(d) || []).toReversed().flatMap(e => e.emociones))];
 
-  const abrir = e => e.mensajes && e.tipo === 'charla' ? ir('conversar', { entrada: e }) : ir('entrada', { entrada: e, editando: true });
+  const abrir = e => e.mensajes && e.tipo === 'charla' ? ir('compania', { entrada: e }) : ir('entrada', { entrada: e, editando: true });
   const tarjeta = (e, conFecha) => h('button', { class: 'entrada', onclick: () => abrir(e) },
     orbe(e.emociones),
     h('div', { class: 'crece' },

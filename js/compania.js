@@ -5,7 +5,7 @@ import { companero } from './emociones.js';
 import { leer, guardar } from './datos.js';
 import { nativo, Diario } from './nativo.js';
 import { dictar, hayDictado, cancelarDictado, hablar } from './voz.js';
-import { charla } from './charla.js';
+import { charla, vistaConversar } from './charla.js';
 import { borrador, tenir } from './hoy.js';
 
 const MIN = 60000;
@@ -143,6 +143,11 @@ export function campoVoz(props, alEnter, alDictar) {
   return { campo, el: h('div', { class: 'fila', style: 'flex-wrap:nowrap' }, campo, hayDictado && b) };
 }
 
+// Las dos formas de estar acompañado: mientras haces algo, o conversando.
+let modo = 'hacer';
+const modos = ir => h('div', { class: 'opciones modos extra', role: 'group', 'aria-label': 'Qué quieres hacer' },
+  [['hacer', 'Hacer algo'], ['conversar', 'Conversar']].map(([v, t]) => h('button', { 'aria-pressed': String(v === modo), onclick: () => ir('compania', { modo: v }) }, t)));
+
 function preparar(ir) {
   tenir(borrador().emociones);
   const o = { min: 25, estilo: 'suave', cada: 5 };
@@ -156,7 +161,7 @@ function preparar(ir) {
   const cada = h('label', { class: 'campo' }, 'Pasar a verte cada',
     h('select', { id: 'cada', onchange: ev => { o.cada = +ev.target.value; } }, [3, 5, 10, 15].map(n => h('option', { value: n, selected: n === 5 }, `${n} minutos`))));
   return h('div', { class: 'pila' },
-    h('div', { class: 'escena media' }, companero('grande vivo respira'),
+    h('div', { class: 'escena media' }, modos(ir), companero('grande vivo respira'),
       h('h1', {}, 'Body doubling'),
       h('p', { class: 'dice' }, 'Hacer algo con alguien al lado. Tú haces lo tuyo y yo me quedo contigo.')),
     h('details', { class: 'panel' }, h('summary', {}, '¿Qué es y a quién ayuda?'),
@@ -269,7 +274,13 @@ function enSesion() {
   return { el, cerrar() { refrescar = null; c.cerrar(); } };
 }
 
-export function vistaCompania(ir) {
-  if (s) return enSesion();
-  return { el: preparar(ir), cerrar: cancelarDictado };
+export function vistaCompania(ir, datos = {}) {
+  if (datos.entrada || datos.nueva) modo = 'conversar';
+  else if (datos.modo) modo = datos.modo;
+  // Con una sesión en marcha se vuelve a ella; dentro ya se puede conversar.
+  if (s && !datos.entrada) return enSesion();
+  if (modo !== 'conversar') return { el: preparar(ir), cerrar: cancelarDictado };
+  const c = vistaConversar(ir, datos);
+  if (!s) c.el.prepend(modos(ir));
+  return c;
 }

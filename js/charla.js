@@ -6,7 +6,7 @@ import { responder, detener, estado, alCambiarIA } from './ia.js';
 import { tenir, borrador } from './hoy.js';
 
 // Conversación reutilizable. Devuelve { el, cerrar }.
-// soloFluida: sección Conversar, únicamente manos libres. Sin ella (body doubling) también se puede escribir.
+// soloFluida: parte Conversar de Body doubling, únicamente manos libres. Sin ella (body doubling) también se puede escribir.
 export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = false }) {
   let vivo = true, ocupado = false, fluida = false, control = null;
   const globos = h('div', { class: 'globos', 'aria-live': 'polite' });
@@ -159,7 +159,7 @@ export function vistaConversar(ir, { entrada, nueva } = {}) {
     },
   });
   const gestion = [
-    h('button', { class: 'suave', hidden: !e.fecha, onclick: () => ir('conversar', { nueva: true }) }, 'Empezar otra'),
+    h('button', { class: 'suave', hidden: !e.fecha, onclick: () => ir('compania', { nueva: true }) }, 'Empezar otra'),
     h('button', {
       class: 'suave', hidden: !e.fecha, onclick: () => {
         c.cerrar(); // antes de copiar: así no vuelve a guardarse al salir
@@ -177,7 +177,7 @@ export function vistaConversar(ir, { entrada, nueva } = {}) {
       gestion),
     h('details', { class: 'extra' }, h('summary', {}, 'Emoción de esta charla'),
       h('div', { class: 'pila' }, selector(e.emociones, () => { pintarOrbe(); if (e.fecha) guardarEntrada(e); }))),
-    !e.mensajes.length && h('button', { class: 'invita extra', onclick: () => ir('compania') }, companero(),
+    !e.mensajes.length && h('button', { class: 'invita extra', onclick: () => ir('compania', { modo: 'hacer' }) }, companero(),
       h('span', {}, h('strong', {}, '¿Tienes algo que hacer?'), 'Conversemos mientras lo haces. Eso es body doubling.')),
     c.el);
   return { el, cerrar: c.cerrar };

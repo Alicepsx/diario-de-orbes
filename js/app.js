@@ -2,7 +2,6 @@ import { aplicarAjustes } from './datos.js';
 import { cancelarDictado, callar } from './voz.js';
 import { vistaHoy, vistaEntrada } from './hoy.js';
 import { vistaCalendario } from './calendario.js';
-import { vistaConversar } from './charla.js';
 import { vistaCompania, iniciarCompania } from './compania.js';
 import { vistaRecordar, iniciarRecordatorios } from './recordar.js';
 import { vistaAjustes } from './ajustes.js';
@@ -11,7 +10,7 @@ import { reactivar } from './ia.js';
 import { nativo, iphone, App } from './nativo.js';
 import { despertarSonido } from './util.js';
 
-const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, conversar: vistaConversar, recordar: vistaRecordar, compania: vistaCompania, comunicar: vistaComunicar, ajustes: vistaAjustes };
+const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, recordar: vistaRecordar, compania: vistaCompania, comunicar: vistaComunicar, ajustes: vistaAjustes };
 const principal = document.getElementById('vista');
 let cerrar = null, actual = null;
 
