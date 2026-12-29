@@ -6,11 +6,12 @@ import { vistaConversar } from './charla.js';
 import { vistaCompania, iniciarCompania } from './compania.js';
 import { vistaRecordar, iniciarRecordatorios } from './recordar.js';
 import { vistaAjustes } from './ajustes.js';
+import { vistaComunicar } from './comunicar.js';
 import { reactivar } from './ia.js';
 import { nativo, iphone, App } from './nativo.js';
 import { despertarSonido } from './util.js';
 
-const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, conversar: vistaConversar, recordar: vistaRecordar, compania: vistaCompania, ajustes: vistaAjustes };
+const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, conversar: vistaConversar, recordar: vistaRecordar, compania: vistaCompania, comunicar: vistaComunicar, ajustes: vistaAjustes };
 const principal = document.getElementById('vista');
 let cerrar = null, actual = null;
 

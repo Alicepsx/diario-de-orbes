@@ -115,9 +115,9 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
   pintar();
   return {
     el: h('div', { class: 'charla' }, motor, globos,
-      // En Conversar se puede sumar la escritura desde Ajustes, para quien no puede o no quiere hablar.
+      // En Conversar se suma la escritura al activar accesibilidad, para quien no puede o no quiere hablar.
       h('div', { class: 'redactar' }, ayuda,
-        (!soloFluida || ajustes.escribir) && h('div', { class: 'fila' }, campo, enviarB),
+        (!soloFluida || ajustes.accesible) && h('div', { class: 'fila' }, campo, enviarB),
         soloFluida ? fluidaB : h('div', { class: 'fila' }, micro, fluidaB))),
     cerrar() {
       if (!vivo) return;

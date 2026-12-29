@@ -55,8 +55,8 @@ export function vistaAjustes(ir) {
       casilla('Leer las respuestas en voz alta', 'voz', ajustes.voz, v => ajustar({ voz: v })),
       lista('Velocidad', 'velocidad', [[.8, 'Lenta'], [1, 'Normal'], [1.2, 'Rápida']], ajustes.velocidad, v => { ajustar({ velocidad: +v }); hablar('Así sueno ahora.', true); })),
     h('section', { class: 'panel' }, h('h2', {}, 'Accesibilidad'),
-      casilla('Poder escribir en Conversar', 'escribir', ajustes.escribir, v => ajustar({ escribir: v })),
-      h('p', { class: 'nota' }, 'Para quien no habla, no oye bien o hoy no quiere usar la voz. Las respuestas siempre se ven escritas.')),
+      casilla('Activar accesibilidad', 'accesible', ajustes.accesible, v => ajustar({ accesible: v })),
+      h('p', { class: 'nota' }, 'De una vez: texto más grande, más contraste, botones más grandes, marcas ✓ en lo elegido, avisos que se ven y vibran, y poder escribir en Conversar.')),
     h('section', { class: 'panel' }, h('h2', {}, 'Pantalla'),
       casilla('Dejar los orbes quietos', 'quieto', ajustes.quieto, v => ajustar({ quieto: v })),
       lista('Tamaño del texto', 'escala', [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Muy grande']], ajustes.escala, v => ajustar({ escala: +v })),
@@ -70,8 +70,8 @@ export function vistaAjustes(ir) {
       h('div', { class: 'fila' }, h('button', { onclick: exportar }, 'Guardar copia'), h('button', { onclick: () => archivo.click() }, 'Restaurar copia'), archivo),
       h('button', {
         class: 'suave', onclick: async () => {
-          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas y los recordatorios de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
-          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); await escrito(); location.reload(); }
+          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, frases y palabras de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
+          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); guardar('frases', null); guardar('palabras', null); await escrito(); location.reload(); }
         }
       }, 'Borrar todo el diario')),
     h('section', { class: 'panel' }, h('h2', {}, 'Si estás en crisis'),

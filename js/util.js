@@ -76,6 +76,12 @@ export function despertarSonido() {
   }, { once: true });
 }
 export function campana() {
+  const r = document.documentElement;
+  if (r.hasAttribute('data-destello')) {
+    navigator.vibrate?.([250, 120, 250]);
+    r.classList.add('destello');
+    setTimeout(() => r.classList.remove('destello'), 2500); // un solo aviso quieto, sin parpadeos
+  }
   try {
     audio ??= new AudioContext();
     audio.resume();

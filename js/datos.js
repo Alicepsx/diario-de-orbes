@@ -40,7 +40,7 @@ export function guardarEntrada(e) {
 }
 export const borrarEntrada = id => guardar('entradas', entradas().filter(x => x.id !== id));
 
-const AJUSTES = { escribir: false, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
+const AJUSTES = { accesible: false, modoComunicar: 'escribir', decirPalabra: true, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
 export const ajustes = { ...AJUSTES, ...leer('ajustes', {}) };
 export function ajustar(cambios) {
   Object.assign(ajustes, cambios);
@@ -50,12 +50,13 @@ export function ajustar(cambios) {
 export function aplicarAjustes() {
   const r = document.documentElement;
   r.toggleAttribute('data-quieto', ajustes.quieto);
+  for (const a of ['data-accesible', 'data-contraste', 'data-grandes', 'data-destello']) r.toggleAttribute(a, ajustes.accesible);
   r.dataset.tema = ajustes.tema;
-  r.style.setProperty('--escala', ajustes.escala);
+  r.style.setProperty('--escala', Math.max(ajustes.escala, ajustes.accesible ? 1.15 : 1));
 }
 
 export async function exportar() {
-  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []) }, null, 2);
+  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), frases: leer('frases', []), palabras: leer('palabras', []) }, null, 2);
   const nombre = `diario-${new Date().toISOString().slice(0, 10)}.json`;
   if (nativo) {
     const sitio = { path: nombre, directory: 'CACHE' };
@@ -89,6 +90,12 @@ export function importar(texto) {
       .map(r => ({ id: r.id, texto: r.texto, tipo: r.tipo, fecha: r.fecha, repite: r.repite, dia: +r.dia || new Date(r.fecha).getDate(), pospuesto: +r.pospuesto || null }));
     const suyos = new Set(nuevos.map(r => r.id));
     guardar('recordatorios', [...leer('recordatorios', []).filter(r => !suyos.has(r.id)), ...nuevos]);
+  }
+  if (Array.isArray(datos.frases)) guardar('frases', [...new Set([...leer('frases', []), ...datos.frases.filter(x => typeof x === 'string')])]);
+  if (Array.isArray(datos.palabras)) {
+    const nuevas = datos.palabras.filter(p => p && typeof p.id === 'string' && typeof p.texto === 'string').map(p => ({ id: p.id, texto: p.texto, dibujo: typeof p.dibujo === 'string' ? p.dibujo : '' }));
+    const ids2 = new Set(nuevas.map(p => p.id));
+    guardar('palabras', [...leer('palabras', []).filter(p => !ids2.has(p.id)), ...nuevas]);
   }
   return buenas.length;
 }
