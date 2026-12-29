@@ -67,7 +67,8 @@ summary { cursor: pointer; min-height: 48px; display: flex; align-items: center;
 /* Estructura */
 header { display: flex; align-items: center; gap: .5rem; padding: calc(.3rem + env(safe-area-inset-top)) var(--lado) .3rem; background: var(--morado); color: #fff }
 header button.suave, header button.suave:hover { color: #fff; margin-left: auto; margin-right: -.6rem }
-#marca { font-weight: 800; letter-spacing: -.01em }
+#marca { font-weight: 800; letter-spacing: -.01em; line-height: 1.15 }
+#marca small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: 0; color: #f3deff }
 #sesion-mini, #sesion-mini:hover { background: var(--manzana); color: var(--noche); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #sesion-mini:not([hidden]) + #marca { display: none }
 main { overflow-y: auto; padding: 1.1rem var(--lado) 1.5rem }
@@ -237,3 +238,41 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none 
 .pic.p { --c: #f7c531 } .pic.v { --c: #6fbf2f } .pic.d { --c: #3f78ff } .pic.c { --c: #ff8a3d } .pic.s { --c: #ff5fb4 } .pic.n { --c: #dc3d2e }
 dialog.enorme { width: 96vw; max-width: 96vw; height: 92vh; grid-template-rows: 1fr auto }
 dialog.enorme p { font-size: min(11vw, 3.6rem); font-weight: 800; line-height: 1.2; overflow: auto; align-self: center; max-height: 100%; overflow-wrap: anywhere }
+
+/* Seis pestañas: en pantallas angostas van en dos filas parejas, sin achicar la letra */
+@media (max-width: 559px) {
+  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  nav button, nav button:hover { max-width: none; min-height: 44px; font-size: .9rem }
+}
+
+/* Respirar */
+.necesidad, .necesidad:hover { display: grid; gap: .2rem; text-align: left; border-radius: 24px; padding: 1rem 1.2rem; border-left: 12px solid var(--c); font-weight: 400 }
+.necesidad strong { font-size: 1.15rem; line-height: 1.25 }
+.necesidad span { color: var(--tinta2) }
+:root[data-respira] { --fondo: #210a40; --tinta: #fdeeff; --tinta2: #d9bdf0; --plano: #371660 }
+:root[data-respira=dormir], :root[data-respira=crisis] { --fondo: #0e0420; --tinta: #cdb6e0; --tinta2: #a58dbd; --plano: #1f0d38 }
+:root[data-respira] header, :root[data-respira] nav { display: none }
+:root[data-respira] main { padding-block: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-bottom)); grid-row: 1 / -1 }
+:root[data-respira=dormir] .orbe, :root[data-respira=crisis] .orbe { filter: brightness(.62) }
+.respirando { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 1rem; text-align: center }
+.ritmo { --orbe: min(74vw, 46vh, 340px); display: grid; place-items: center; overflow: hidden }
+.ritmo .orbe { margin: 0; will-change: transform, opacity }
+.ritmo .orbe::before { display: none }
+.palabra { font-size: 1.5rem; font-weight: 700; min-height: 2.2rem }
+.pie { display: grid; gap: .3rem; justify-items: center }
+.parar { min-height: 64px; width: min(100%, 340px); font-size: 1.15rem; border: 2px solid var(--tinta2) }
+
+/* Guías paso a paso */
+.guia { min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 1rem; text-align: center }
+.guia .centro { display: grid; gap: 1rem; align-content: center; justify-items: center }
+.guia .centro > .pila { width: 100% }
+.guia .orbe { --t: min(40vw, 22vh, 210px); margin: 0 }
+.guia .orbe::before { display: none }
+.guia .orbe.aire { animation: aire 9s ease-in-out infinite }
+@keyframes aire { 0%, 100% { transform: scale(.7) } 35% { transform: scale(1) } }
+.guia .texto { font-size: 1.3rem; font-weight: 700; line-height: 1.4; max-width: 30ch; text-wrap: balance }
+.guia.apagada { opacity: .12 }
+.globos > button { justify-self: start; white-space: normal; text-align: left }
+.cuentas { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center }
+.cuentas button { width: 56px; min-height: 56px; padding: 0; border: 2px solid var(--tinta2) }
+.cuentas button[aria-pressed=true] { background: var(--manzana); color: var(--noche) }

@@ -6,11 +6,12 @@ import { vistaCompania, iniciarCompania } from './compania.js';
 import { vistaRecordar, iniciarRecordatorios } from './recordar.js';
 import { vistaAjustes } from './ajustes.js';
 import { vistaComunicar } from './comunicar.js';
+import { vistaRespirar } from './respirar.js';
 import { reactivar } from './ia.js';
 import { nativo, iphone, App } from './nativo.js';
 import { despertarSonido } from './util.js';
 
-const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, recordar: vistaRecordar, compania: vistaCompania, comunicar: vistaComunicar, ajustes: vistaAjustes };
+const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, recordar: vistaRecordar, compania: vistaCompania, comunicar: vistaComunicar, respirar: vistaRespirar, ajustes: vistaAjustes };
 const principal = document.getElementById('vista');
 let cerrar = null, actual = null;
 
@@ -44,6 +45,7 @@ if (!nativo) navigator.serviceWorker?.register('sw.js').catch(e => console.error
 if (nativo) App.addListener('backButton', () => {
   const d = document.querySelector('dialog[open]');
   if (d) d.close();
+  else if (document.documentElement.dataset.respira) ir('respirar');
   else if (actual !== 'hoy') ir('hoy');
   else App.minimizeApp();
 });

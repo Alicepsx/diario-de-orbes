@@ -40,7 +40,7 @@ export function guardarEntrada(e) {
 }
 export const borrarEntrada = id => guardar('entradas', entradas().filter(x => x.id !== id));
 
-const AJUSTES = { accesible: false, vozPrecisa: null, modoComunicar: 'escribir', decirPalabra: true, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
+const AJUSTES = { accesible: false, vozPrecisa: null, respSentir: false, respEscuchar: false, respPausa: false, respVoz: true, modoComunicar: 'escribir', decirPalabra: true, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
 export const ajustes = { ...AJUSTES, ...leer('ajustes', {}) };
 export function ajustar(cambios) {
   Object.assign(ajustes, cambios);
@@ -56,7 +56,7 @@ export function aplicarAjustes() {
 }
 
 export async function exportar() {
-  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), frases: leer('frases', []), palabras: leer('palabras', []) }, null, 2);
+  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), frases: leer('frases', []), palabras: leer('palabras', []), lugar: leer('lugar', null) }, null, 2);
   const nombre = `diario-${new Date().toISOString().slice(0, 10)}.json`;
   if (nativo) {
     const sitio = { path: nombre, directory: 'CACHE' };
@@ -91,6 +91,7 @@ export function importar(texto) {
     const suyos = new Set(nuevos.map(r => r.id));
     guardar('recordatorios', [...leer('recordatorios', []).filter(r => !suyos.has(r.id)), ...nuevos]);
   }
+  if (typeof datos.lugar?.nombre === 'string') guardar('lugar', { nombre: datos.lugar.nombre, descripcion: String(datos.lugar.descripcion || '') });
   if (Array.isArray(datos.frases)) guardar('frases', [...new Set([...leer('frases', []), ...datos.frases.filter(x => typeof x === 'string')])]);
   if (Array.isArray(datos.palabras)) {
     const nuevas = datos.palabras.filter(p => p && typeof p.id === 'string' && typeof p.texto === 'string').map(p => ({ id: p.id, texto: p.texto, dibujo: typeof p.dibujo === 'string' ? p.dibujo : '' }));

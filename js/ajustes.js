@@ -73,8 +73,8 @@ export function vistaAjustes(ir) {
       h('div', { class: 'fila' }, h('button', { onclick: exportar }, 'Guardar copia'), h('button', { onclick: () => archivo.click() }, 'Restaurar copia'), archivo),
       h('button', {
         class: 'suave', onclick: async () => {
-          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, frases y palabras de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
-          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); guardar('frases', null); guardar('palabras', null); await escrito(); location.reload(); }
+          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, frases, palabras y tu lugar tranquilo de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
+          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); guardar('frases', null); guardar('palabras', null); guardar('lugar', null); await escrito(); location.reload(); }
         }
       }, 'Borrar todo el diario')),
     h('section', { class: 'panel' }, h('h2', {}, 'Si estás en crisis'),

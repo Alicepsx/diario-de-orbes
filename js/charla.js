@@ -2,18 +2,29 @@ import { h, toast, nuevoId, diaLocal } from './util.js';
 import { orbe, companero, nombres, selector } from './emociones.js';
 import { ajustes, entradas, guardarEntrada, borrarEntrada } from './datos.js';
 import { dictar, cancelarDictado, hablar, callar } from './voz.js';
-import { responder, detener, estado, alCambiarIA } from './ia.js';
+import { responder, detener, estado, alCambiarIA, esCrisis } from './ia.js';
+import { derivar, rutaDe } from './derivar.js';
 import { tenir, borrador } from './hoy.js';
 
 // Conversación reutilizable. Devuelve { el, cerrar }.
 // soloFluida: parte Conversar de Body doubling, únicamente manos libres. Sin ella (body doubling) también se puede escribir.
-export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = false }) {
+export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = false, abrir }) {
   let vivo = true, ocupado = false, fluida = false, control = null;
   const globos = h('div', { class: 'globos', 'aria-live': 'polite' });
   const globo = (rol, t) => { const g = h('div', { class: 'globo' + (rol === 'user' ? ' yo' : '') }, t); globos.append(g); return g; };
   const bajar = () => { const m = globos.closest('main'); if (m) m.scrollTop = m.scrollHeight; };
   if (!mensajes.length) globo('assistant', saludo);
   mensajes.forEach(m => globo(m.role, m.content));
+
+  // Si lo que se dijo calza con una guía, aparece un botón para abrirla. Ante riesgo de vida solo va el mensaje de ayuda.
+  let boton = null;
+  const ofrecer = t => {
+    boton?.remove(); boton = null;
+    const n = t && !esCrisis(t) ? derivar(t) : null;
+    if (n && abrir) { boton = h('button', { class: 'fuerte', onclick: () => abrir('respirar', rutaDe(n)) }, `Abrir: ${n.nombre}`); globos.append(boton); }
+    return n;
+  };
+  ofrecer(mensajes.findLast(m => m.role === 'user')?.content);
 
   const ayuda = h('p', { class: 'nota', 'aria-live': 'polite' });
   const campo = h('textarea', {
@@ -81,15 +92,17 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
     if (!t || ocupado) return;
     cancelarDictado(); control = null;
     callar();
+    if (campo.value.trim() === t) campo.value = ''; // lo enviado no se queda en el cuadro ni se guarda dos veces
     ocupado = true; mostrarOido(''); pintar();
     globo('user', t);
     mensajes.push({ role: 'user', content: t });
     alCambiar();
     const g = globo('assistant', '…');
+    const guia = ofrecer(t);
     bajar();
     let r;
     try {
-      r = await responder(mensajes, contexto(), p => { if (vivo && p) { g.textContent = p; } }, () => vivo);
+      r = await responder(mensajes, { ...contexto(), guia: guia?.nombre }, p => { if (vivo && p) { g.textContent = p; } }, () => vivo);
     } catch (e) {
       console.error(e);
       if (vivo) { g.remove(); ayuda.textContent = 'Qwen no pudo contestar. Tu mensaje sí quedó guardado.'; ocupado = false; fluida = false; pintar(); }
@@ -148,6 +161,7 @@ export function vistaConversar(ir, { entrada, nueva } = {}) {
   pintarOrbe();
   const c = charla({
     soloFluida: true,
+    abrir: ir,
     mensajes: e.mensajes,
     saludo: e.emociones.length ? `Veo ${nombres(e.emociones).toLowerCase()} en tu orbe. ¿Quieres contarme?` : 'Hola. ¿Qué traes en la cabeza?',
     contexto: () => ({ emociones: nombres(e.emociones) }),

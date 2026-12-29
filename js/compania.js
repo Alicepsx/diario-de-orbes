@@ -49,9 +49,16 @@ function traspasarAvisos() {
 }
 document.addEventListener('visibilitychange', traspasarAvisos);
 
+// Respirar también pide dejar la pantalla encendida.
+let sostenida = false;
+export function sostenerPantalla(v) {
+  sostenida = v;
+  if (!nativo && !v && !s) bloqueo?.release(); else mantenerPantalla();
+}
 async function mantenerPantalla() {
-  if (nativo) { Diario.pantalla({ activa: !!s }); return; }
-  try { if (s && !bloqueo && document.visibilityState === 'visible') { bloqueo = await navigator.wakeLock?.request('screen'); bloqueo?.addEventListener('release', () => { bloqueo = null; }); } } catch { /* opcional */ }
+  const activa = !!s || sostenida;
+  if (nativo) { Diario.pantalla({ activa }); return; }
+  try { if (activa && !bloqueo && document.visibilityState === 'visible') { bloqueo = await navigator.wakeLock?.request('screen'); bloqueo?.addEventListener('release', () => { bloqueo = null; }); } } catch { /* opcional */ }
 }
 document.addEventListener('visibilitychange', mantenerPantalla);
 
@@ -251,6 +258,7 @@ function enSesion() {
     h('button', { onclick: terminar }, 'Terminar'));
 
   const c = charla({
+    abrir: irA,
     mensajes: s.mensajes, saludo: 'Podemos hablar mientras avanzas. ¿Por dónde empiezas?',
     contexto: () => s ? { tarea: s.tarea, pasos: s.pasos.length ? 'Pasos: ' + s.pasos.map(p => `${p.t} (${p.hecho ? 'hecho' : 'pendiente'})`).join('; ') + '.' : '' } : {},
     alCambiar: () => { if (s) persistir(); },

@@ -120,7 +120,8 @@ Habla en español sencillo, cálido y directo, de tú. Responde en 1 a 3 frases 
 Evita adjetivos con género para la persona, salvo que ella misma lo use.
 Escucha primero. No diagnostiques, no des consejos médicos ni sobre medicación, no juzgues y no hables de fuerza de voluntad.
 Haz como máximo una pregunta, concreta y fácil de contestar. Si la persona pide ayuda para una tarea, propone un solo paso muy pequeño.
-Eres una IA: no digas que eres una persona ni inventes recuerdos.`;
+Eres una IA: no digas que eres una persona ni inventes recuerdos.
+La app ya tiene guías escritas para dormir, ataque de ansiedad, meltdown y desborde. No inventes ni recites técnicas de respiración o relajación: si hacen falta, invita a abrir la guía.`;
 
 // Las crisis no se dejan al modelo: siempre se responde con este mensaje fijo.
 const CRISIS = /suicid|matarme|quitarme la vida|acabar con mi vida|no quiero (seguir )?(vivir|viviendo)|no quiero seguir viv|quiero morir|quisiera morir|quisiera estar muert|hacerme da[ñn]o|lastimarme|autolesi|cortarme (las venas|los brazos|las muñecas|las piernas|la piel)/i;
@@ -161,15 +162,16 @@ function recortar(mensajes, tope = 3600) {
 
 // Una sola respuesta a la vez: Qwen no atiende dos conversaciones en paralelo.
 let turno = Promise.resolve();
-export function responder(mensajes, { emociones = '', tarea = '', pasos = '' } = {}, parcial = () => {}, sigue = () => true) {
+export function responder(mensajes, { emociones = '', tarea = '', pasos = '', guia = '' } = {}, parcial = () => {}, sigue = () => true) {
   const ultimo = mensajes.at(-1).content;
   if (esCrisis(ultimo)) return Promise.resolve(TEXTO_CRISIS);
-  if (!motor) return Promise.resolve(respuestaSencilla(ultimo, tarea));
+  if (!motor) return Promise.resolve(guia ? 'Te escucho. Aquí abajo tienes una guía; ábrela cuando quieras.' : respuestaSencilla(ultimo, tarea));
   const trabajo = async () => {
     if (!sigue() || !motor) return '';
     const contexto = [
       emociones && `Emociones elegidas hoy: ${emociones}.`,
       tarea && `Ahora haces body doubling: acompañas mientras la persona hace esta tarea: «${tarea}». ${pasos} Sé breve para no distraer. Si se desvía, tráela de vuelta con amabilidad.`,
+      guia && `En pantalla hay un botón para abrir la guía «${guia}». Reconoce en una frase corta cómo se siente y dile que puede tocarlo cuando quiera. No expliques los pasos.`,
     ].filter(Boolean).join('\n');
     const sistema = SISTEMA + (contexto && '\n' + contexto);
     if (motor.nativo) {

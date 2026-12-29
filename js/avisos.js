@@ -39,7 +39,7 @@ export function alCalendario({ texto, inicio, regla = '', alarmas = ['PT0S'] }) 
   const dos = n => String(n).padStart(2, '0'), d = new Date(inicio);
   const local = `${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}T${dos(d.getHours())}${dos(d.getMinutes())}00`;
   const t = texto.replace(/[\\;,]/g, '\\$&').replace(/\n/g, ' ');
-  return entregar('recordatorio.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Diario de orbes//ES', 'BEGIN:VEVENT',
+  return entregar('recordatorio.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Neuroespacio//ES', 'BEGIN:VEVENT',
     `UID:${nuevoId()}`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${local}`, 'DURATION:PT15M', regla && `RRULE:${regla}`, `SUMMARY:${t}`,
     ...alarmas.flatMap(a => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t}`, `TRIGGER:${a}`, 'END:VALARM']),
     'END:VEVENT', 'END:VCALENDAR', ''].filter((x, i, l) => x || i === l.length - 1).join('\r\n'), 'text/calendar');
