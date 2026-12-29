@@ -30,7 +30,7 @@ export function avisar(titulo, texto, botones) {
     const d = document.getElementById('aviso');
     let elegido = -1;
     d.replaceChildren(
-      h('h2', {}, titulo),
+      h('h2', { id: 'aviso-titulo' }, titulo),
       texto ? h('p', {}, texto) : '',
       h('div', { class: 'fila' }, botones.map((b, i) =>
         h('button', { class: i ? '' : 'fuerte', onclick: () => { elegido = i; d.close(); } }, b))));

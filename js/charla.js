@@ -1,6 +1,6 @@
 import { h, toast, nuevoId, diaLocal } from './util.js';
 import { orbe, companero, nombres, selector } from './emociones.js';
-import { entradas, guardarEntrada, borrarEntrada } from './datos.js';
+import { ajustes, entradas, guardarEntrada, borrarEntrada } from './datos.js';
 import { dictar, cancelarDictado, hablar, callar } from './voz.js';
 import { responder, detener, estado, alCambiarIA } from './ia.js';
 import { tenir, borrador } from './hoy.js';
@@ -27,7 +27,7 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
   // Lo que se va oyendo se ve en un globo, y no se pierde si la charla se corta a media frase.
   let oyendo = null;
   const mostrarOido = t => {
-    campo.value = t;
+    if (!soloFluida || fluida || t) campo.value = t; // no borra lo que se está escribiendo
     if (!soloFluida) return;
     if (t && !oyendo) { oyendo = globo('user', t); oyendo.classList.add('oyendo'); }
     if (oyendo) { if (t) oyendo.textContent = t; else { oyendo.remove(); oyendo = null; } }
@@ -115,9 +115,10 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
   pintar();
   return {
     el: h('div', { class: 'charla' }, motor, globos,
-      h('div', { class: 'redactar' }, ayuda, soloFluida ? fluidaB : [
-        h('div', { class: 'fila' }, campo, enviarB),
-        h('div', { class: 'fila' }, micro, fluidaB)])),
+      // En Conversar se puede sumar la escritura desde Ajustes, para quien no puede o no quiere hablar.
+      h('div', { class: 'redactar' }, ayuda,
+        (!soloFluida || ajustes.escribir) && h('div', { class: 'fila' }, campo, enviarB),
+        soloFluida ? fluidaB : h('div', { class: 'fila' }, micro, fluidaB))),
     cerrar() {
       if (!vivo) return;
       vivo = false; fluida = false; soltar(); document.getElementById('vista').classList.remove('charlando'); cancelarDictado(); callar();
