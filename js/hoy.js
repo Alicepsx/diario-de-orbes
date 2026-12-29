@@ -3,6 +3,7 @@ import { orbe, companero, selector, nombres, colorDe } from './emociones.js';
 import { leer, guardar, guardarEntrada, borrarEntrada } from './datos.js';
 import { dictar } from './voz.js';
 import { iphone } from './nativo.js';
+import { tarjetaHoy } from './recordar.js';
 import { esCrisis, TEXTO_CRISIS } from './ia.js';
 
 export const tenir = ids => document.documentElement.style.setProperty('--tinte', colorDe(ids));
@@ -42,6 +43,7 @@ export function vistaHoy(ir) {
       h('p', {}, 'Dejaste una entrada a medias. Sigue aquí.'),
       h('div', { class: 'fila' }, h('button', { class: 'fuerte', onclick: () => ir('entrada', { entrada: b }) }, 'Continuar'))),
     h('div', { style: 'text-align:center' }, soloOrbe),
+    tarjetaHoy(ir),
     h('button', { class: 'invita', onclick: () => ir('compania') }, companero(),
       h('span', {}, h('strong', {}, '¿Te cuesta empezar algo?'), 'Hazlo en compañía con body doubling.')),
     h('div', { class: 'acciones' },

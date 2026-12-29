@@ -55,7 +55,7 @@ export function aplicarAjustes() {
 }
 
 export async function exportar() {
-  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas() }, null, 2);
+  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []) }, null, 2);
   const nombre = `diario-${new Date().toISOString().slice(0, 10)}.json`;
   if (nativo) {
     const sitio = { path: nombre, directory: 'CACHE' };
@@ -83,5 +83,12 @@ export function importar(texto) {
     }));
   const ids = new Set(buenas.map(e => e.id));
   if (!guardar('entradas', [...entradas().filter(e => !ids.has(e.id)), ...buenas])) throw new Error('espacio');
+  if (Array.isArray(datos.recordatorios)) {
+    const nuevos = datos.recordatorios
+      .filter(r => r && typeof r.id === 'string' && typeof r.texto === 'string' && !isNaN(Date.parse(r.fecha)) && ['cuenta', 'cita', 'otro'].includes(r.tipo) && ['no', 'dia', 'semana', 'mes', 'ano'].includes(r.repite))
+      .map(r => ({ id: r.id, texto: r.texto, tipo: r.tipo, fecha: r.fecha, repite: r.repite, dia: +r.dia || new Date(r.fecha).getDate(), pospuesto: +r.pospuesto || null }));
+    const suyos = new Set(nuevos.map(r => r.id));
+    guardar('recordatorios', [...leer('recordatorios', []).filter(r => !suyos.has(r.id)), ...nuevos]);
+  }
   return buenas.length;
 }

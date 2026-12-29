@@ -4,12 +4,13 @@ import { vistaHoy, vistaEntrada } from './hoy.js';
 import { vistaCalendario } from './calendario.js';
 import { vistaConversar } from './charla.js';
 import { vistaCompania, iniciarCompania } from './compania.js';
+import { vistaRecordar, iniciarRecordatorios } from './recordar.js';
 import { vistaAjustes } from './ajustes.js';
 import { reactivar } from './ia.js';
 import { nativo, iphone, App } from './nativo.js';
 import { despertarSonido } from './util.js';
 
-const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, conversar: vistaConversar, compania: vistaCompania, ajustes: vistaAjustes };
+const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, conversar: vistaConversar, recordar: vistaRecordar, compania: vistaCompania, ajustes: vistaAjustes };
 const principal = document.getElementById('vista');
 let cerrar = null, actual = null;
 
@@ -33,6 +34,7 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
 document.getElementById('ir-ajustes').addEventListener('click', () => ir('ajustes'));
 ir('hoy');
 iniciarCompania(ir);
+iniciarRecordatorios(ir);
 reactivar();
 navigator.storage?.persist?.();
 if (iphone) despertarSonido();

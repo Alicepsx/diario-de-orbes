@@ -5,6 +5,7 @@ import { hablar, dictado } from './voz.js';
 import { nativo, iphone } from './nativo.js';
 import { escrito } from './datos.js';
 import { tenir } from './hoy.js';
+import { reprogramar } from './recordar.js';
 
 const lista = (titulo, id, opciones, valor, alCambiar) => h('label', { class: 'campo' }, titulo,
   h('select', { id, onchange: ev => alCambiar(ev.target.value) }, opciones.map(([v, t]) => h('option', { value: v, selected: String(v) === String(valor) }, t))));
@@ -43,7 +44,7 @@ export function vistaAjustes(ir) {
     type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
       const f = archivo.files[0];
       if (!f) return;
-      try { toast(`Copia restaurada: ${importar(await f.text())} entradas`); } catch { toast('Ese archivo no se pudo restaurar.'); }
+      try { toast(`Copia restaurada: ${importar(await f.text())} entradas`); reprogramar(); } catch { toast('Ese archivo no se pudo restaurar.'); }
       archivo.value = '';
     }
   });
@@ -66,8 +67,8 @@ export function vistaAjustes(ir) {
       h('div', { class: 'fila' }, h('button', { onclick: exportar }, 'Guardar copia'), h('button', { onclick: () => archivo.click() }, 'Restaurar copia'), archivo),
       h('button', {
         class: 'suave', onclick: async () => {
-          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
-          if (i === 1) { guardar('entradas', null); guardar('borrador', null); await escrito(); location.reload(); }
+          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas y los recordatorios de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
+          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); await escrito(); location.reload(); }
         }
       }, 'Borrar todo el diario')),
     h('section', { class: 'panel' }, h('h2', {}, 'Si estás en crisis'),

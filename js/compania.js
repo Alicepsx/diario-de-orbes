@@ -1,8 +1,9 @@
 // Body doubling: una presencia que acompaña mientras haces algo.
-import { h, avisar, campana, nuevoId, toast, entregar } from './util.js';
+import { h, avisar, campana, nuevoId, toast } from './util.js';
+import { pedirAvisos, programar, alCalendario, COMPANIA } from './avisos.js';
 import { companero } from './emociones.js';
 import { leer, guardar } from './datos.js';
-import { nativo, Avisos, Diario } from './nativo.js';
+import { nativo, Diario } from './nativo.js';
 import { dictar, hayDictado, cancelarDictado, hablar } from './voz.js';
 import { charla } from './charla.js';
 import { borrador, tenir } from './hoy.js';
@@ -32,11 +33,10 @@ const queda = () => s.min ? s.inicio + s.min * MIN - ahora() : null;
 const reloj = () => s.min ? formato(queda()) : formato(transcurrido());
 
 // Con la app en segundo plano el reloj se detiene: antes de salir dejamos los avisos en manos del teléfono.
-let colaAvisos = Promise.resolve();
 function traspasarAvisos() {
   if (!nativo) return;
   const lista = [];
-  const poner = (en, title, body) => { if (en > Date.now()) lista.push({ id: lista.length + 1, title, body, channelId: 'compania', schedule: { at: new Date(en), allowWhileIdle: true } }); };
+  const poner = (en, title, body) => { if (en > Date.now()) lista.push({ en, title, body, channelId: 'compania' }); };
   if (document.visibilityState === 'hidden' && s && !s.pausa) {
     const final = s.min && !s.avisado ? s.inicio + s.min * MIN : 0;
     s.recordar.forEach(a => { if (a.en) poner(a.en, 'No olvides', a.t); });
@@ -45,32 +45,9 @@ function traspasarAvisos() {
       for (let i = 0, en = s.check; i < 12 && (!final || en < final); i++, en += s.cada * MIN) poner(en, 'Aquí sigo contigo', `Vamos con «${enfoque()}».`);
     }
   }
-  colaAvisos = colaAvisos.then(async () => {
-    await Avisos.cancelAll();
-    if (lista.length) await Avisos.schedule({ notifications: lista });
-    else await Avisos.removeAllDeliveredNotifications();
-  }).catch(e => console.error(e));
-}
-async function pedirAvisos() {
-  if (!nativo) return;
-  try {
-    await Avisos.createChannel({ id: 'compania', name: 'Body doubling y recordatorios', importance: 4, vibration: true });
-    if ((await Avisos.requestPermissions()).display !== 'granted') { toast('Sin permiso de notificaciones solo podré avisarte con la app abierta.'); return; }
-    if ((await Avisos.checkExactNotificationSetting()).exact_alarm === 'granted' || leer('exactas', false)) return;
-    guardar('exactas', true); // se pregunta una sola vez
-    if (await avisar('Recordatorios a tiempo', 'Para avisarte a la hora exacta con la pantalla apagada, Android pide un permiso aparte. Sin él puedo llegar unos minutos tarde.', ['Dar permiso', 'Ahora no']) === 0) await Avisos.changeExactNotificationSetting();
-  } catch (e) { console.error(e); }
+  programar(COMPANIA, lista, !lista.length);
 }
 document.addEventListener('visibilitychange', traspasarAvisos);
-
-// En la web no hay avisos con la app cerrada: el recordatorio se puede pasar al calendario del teléfono, con alarma.
-function alCalendario(a) {
-  const fecha = ms => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
-  const texto = a.t.replace(/[\\;,]/g, '\\$&').replace(/\n/g, ' ');
-  entregar('recordatorio.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Diario de orbes//ES', 'BEGIN:VEVENT',
-    `UID:${nuevoId()}`, `DTSTAMP:${fecha(Date.now())}`, `DTSTART:${fecha(a.en)}`, 'DURATION:PT5M', `SUMMARY:${texto}`,
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${texto}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'), 'text/calendar');
-}
 
 async function mantenerPantalla() {
   if (nativo) { Diario.pantalla({ activa: !!s }); return; }
@@ -152,14 +129,14 @@ const elegir = (opciones, valor, alElegir) => {
 };
 
 // Campo de texto con botón de voz.
-function campoVoz(props, alEnter) {
+export function campoVoz(props, alEnter, alDictar) {
   const campo = h('input', { ...props, onkeydown: ev => { if (ev.key === 'Enter' && alEnter) { ev.preventDefault(); alEnter(); } } });
   let control = null;
   const b = h('button', {
     onclick: () => {
       if (control) return control.parar();
       const fin = () => { control = null; b.textContent = 'Voz'; };
-      control = dictar({ silencio: 1800, parcial: t => { campo.value = t; }, fin, error: m => { fin(); toast(m); } });
+      control = dictar({ silencio: 1800, parcial: t => { campo.value = t; }, fin: t => { fin(); if (t) alDictar?.(); }, error: m => { fin(); toast(m); } });
       if (control) b.textContent = 'Parar';
     }
   }, 'Voz');
@@ -245,7 +222,7 @@ function enSesion() {
       } }), p.t))));
     listaRecordar.replaceChildren(...s.recordar.map(a => h('li', {},
       h('span', {}, a.t, h('span', { class: 'nota' }, a.en ? ` · en ${Math.max(1, Math.ceil((a.en - ahora()) / MIN))} min` : ' · al cerrar')),
-      !nativo && a.en && h('button', { class: 'suave', onclick: () => alCalendario(a) }, 'Al calendario'),
+      !nativo && a.en && h('button', { class: 'suave', onclick: () => alCalendario({ texto: a.t, inicio: a.en }) }, 'Al calendario'),
       h('button', { class: 'suave', onclick: () => { s.recordar = s.recordar.filter(x => x !== a); persistir(); pintar(true); } }, 'Quitar'))));
     listaIdeas.replaceChildren(...s.ideas.map(i => h('li', {}, i)));
   };
