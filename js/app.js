@@ -36,7 +36,7 @@ document.getElementById('ir-ajustes').addEventListener('click', () => ir('ajuste
 ir('hoy');
 iniciarCompania(ir);
 iniciarRecordatorios(ir);
-reactivar();
+setTimeout(reactivar, 3000); // primero que la pantalla responda; después se carga Qwen
 navigator.storage?.persist?.();
 if (iphone) despertarSonido();
 if (!nativo) navigator.serviceWorker?.register('sw.js').catch(e => console.error(e));

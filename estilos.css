@@ -2,7 +2,6 @@
    --tinte es la mezcla del orbe: solo ilumina su sombra, no cambia la identidad. */
 @property --tinte { syntax: '<color>'; inherits: true; initial-value: #c99bf5 }
 :root {
-  transition: --tinte .6s;
   color-scheme: light dark;
   --tinte: #c99bf5;
   --morado: light-dark(#6420c8, #5519b0);
@@ -19,7 +18,11 @@
   --tinta2: light-dark(#684488, #d9bdf0);
   --foco: light-dark(#2447ff, #a8e63d);
   --lado: max(16px, calc(50vw - 310px));
-  --orbe: min(54vw, 31vh, 270px);
+  --orbe: min(40vw, 23vh, 184px);
+  /* Profundidad: hundido (donde se escribe), tarjeta (flota un poco) y tecla (sobresale: se toca) */
+  --hundido: inset 0 2px 6px light-dark(rgb(90 25 130 / .16), rgb(8 0 22 / .5));
+  --tarjeta: inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .13)), 0 1px 2px light-dark(rgb(90 25 130 / .12), rgb(8 0 22 / .4)), 0 12px 26px -12px light-dark(rgb(90 25 130 / .34), rgb(8 0 22 / .75));
+  --tecla: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -2px 0 rgb(37 10 74 / .14), 0 2px 3px rgb(37 10 74 / .16), 0 8px 16px -7px light-dark(rgb(90 25 130 / .45), rgb(8 0 22 / .8));
   --escala: 1;
 }
 :root[data-tema=claro] { color-scheme: light }
@@ -44,17 +47,18 @@ button, input, select, textarea { font: inherit; color: inherit }
 button, select, input:not([type=checkbox]):not([type=range]) { min-height: 48px }
 button {
   border: 0; border-radius: 999px; padding: .55rem 1.15rem; cursor: pointer;
-  background: var(--plano); font-weight: 700; touch-action: manipulation;
+  background: var(--plano); font-weight: 700; touch-action: manipulation; box-shadow: var(--tarjeta);
 }
+button:active:not(:disabled) { transform: translateY(1px) }
 button:hover { background: var(--linea) }
-button.fuerte, button.fuerte:hover { background: var(--rosado); color: var(--sobre-rosado) }
-button.suave { background: none; color: var(--tinta2); text-decoration: underline; text-underline-offset: .2em; padding-inline: .6rem }
+button.fuerte, button.fuerte:hover { background: var(--rosado); color: var(--sobre-rosado); box-shadow: var(--tecla) }
+button.suave { background: none; box-shadow: none; color: var(--tinta2); text-decoration: underline; text-underline-offset: .2em; padding-inline: .6rem }
 button.suave:hover { color: var(--tinta) }
 button:disabled { opacity: .5; cursor: default }
 :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px }
 main:focus { outline: none }
 textarea, input:not([type=checkbox]):not([type=range]), select {
-  width: 100%; border: 2px solid var(--linea); border-radius: 18px; background: var(--plano); padding: .65rem .9rem;
+  width: 100%; border: 2px solid var(--linea); border-radius: 18px; background: var(--plano); padding: .65rem .9rem; box-shadow: var(--hundido);
 }
 ::placeholder { color: var(--tinta2); opacity: 1 }
 textarea { resize: none; line-height: 1.6 }
@@ -71,7 +75,7 @@ header button.suave, header button.suave:hover { color: #fff; margin-left: auto;
 #marca small { display: block; font-size: .72rem; font-weight: 600; letter-spacing: 0; color: #f3deff }
 #sesion-mini, #sesion-mini:hover { background: var(--manzana); color: var(--noche); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #sesion-mini:not([hidden]) + #marca { display: none }
-main { overflow-y: auto; padding: 1.1rem var(--lado) 1.5rem }
+main { overflow-y: auto; overscroll-behavior: contain; will-change: scroll-position; padding: 1.1rem var(--lado) 1.5rem }
 .pila { display: grid; gap: 1.1rem; align-content: start }
 .fila { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center }
 .fila.entre { justify-content: space-between }
@@ -79,42 +83,59 @@ main { overflow-y: auto; padding: 1.1rem var(--lado) 1.5rem }
 .navmes { display: grid; grid-template-columns: auto 1fr auto; align-items: center; text-align: center; gap: .3rem }
 .navmes h2 { font-size: 1.05rem }
 .crece { flex: 1 1 0 }
-nav { display: flex; justify-content: center; gap: 2px; background: var(--morado); color: #fff; padding: .4rem 8px calc(.4rem + env(safe-area-inset-bottom)) }
-nav button, nav button:hover { flex: 1 1 auto; max-width: 160px; min-height: 52px; padding: .3rem 2px; background: none; font-size: min(.9rem, 3.35vw); line-height: 1.1 }
-nav button[aria-current=page] { background: var(--manzana); color: var(--noche) }
+nav { position: relative; z-index: 3; box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 -10px 24px -10px rgb(37 10 74 / .5); display: flex; justify-content: center; gap: 2px; background: var(--morado); color: #fff; padding: .4rem 8px calc(.4rem + env(safe-area-inset-bottom)) }
+nav button, nav button:hover { box-shadow: none; flex: 1 1 auto; max-width: 160px; min-height: 52px; padding: .3rem 2px; background: none; font-size: min(.9rem, 3.35vw); line-height: 1.1 }
+nav button[aria-current=page], nav button[aria-current=page]:hover { background: var(--manzana); color: var(--noche); box-shadow: var(--tecla) }
 
 /* Escena: el escenario morado donde vive el orbe */
 .escena {
   margin: -1.1rem calc(-1 * var(--lado)) 0; padding: 1rem var(--lado) 1.5rem; color: #fff;
   border-radius: 0 0 44px 44px; text-align: center; display: grid; gap: .8rem;
   background:
-    radial-gradient(circle at -4% var(--alto, 78%), var(--rosa-vivo) 0 19%, transparent 19.4%),
-    radial-gradient(circle at 106% 46%, var(--azul) 0 19%, transparent 19.4%),
-    radial-gradient(circle at 100% 103%, var(--manzana) 0 8%, transparent 8.4%),
+    radial-gradient(circle at -4% var(--alto, 78%), #ffa6d6 0, var(--rosa-vivo) 9%, #c22c86 19%, transparent 19.4%),
+    radial-gradient(circle at 106% 46%, #6f88ff 0, var(--azul) 9%, #1428b0 19%, transparent 19.4%),
+    radial-gradient(circle at 100% 103%, #d3ff7a 0, var(--manzana) 4%, #6da51c 8%, transparent 8.4%),
+    radial-gradient(62% 52% at 50% 48%, rgb(150 92 240 / .5), transparent),
+    linear-gradient(transparent 55%, rgb(37 10 74 / .34)),
     var(--morado);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / .22), 0 16px 30px -16px rgb(37 10 74 / .6);
 }
 .escena .nota { color: #f3defF }
 .modos { justify-content: center }
 .escena .opciones button { background: #fff; color: var(--noche) }
-.escena .etiqueta { justify-self: center; background: #fff; color: var(--noche); border-radius: 999px; padding: .3rem 1rem; font-weight: 700; font-size: .95rem }
+.escena .etiqueta { justify-self: center; background: #fff; color: var(--noche); border-radius: 999px; padding: .3rem 1rem; font-weight: 700; font-size: .95rem; box-shadow: var(--tecla) }
 
-.escena .dice { justify-self: center; background: #fff; color: var(--noche); border-radius: 24px; padding: .6rem 1.1rem; max-width: 86% }
+.escena .dice { justify-self: center; background: #fff; color: var(--noche); border-radius: 24px; padding: .6rem 1.1rem; max-width: 86%; box-shadow: var(--tecla) }
 .escena.media, .escena.sesion { --alto: 24% }
 
-/* Orbe */
+/* Orbe de vidrio: el color vive adentro; encima van el borde que atrapa la luz, el reflejo y la luz que sale por abajo */
 .orbe { position: relative; display: block; width: var(--t, 3rem); height: var(--t, 3rem); border-radius: 50%; overflow: hidden; flex: none; margin: auto }
 .orbe i { position: absolute; inset: -12%; border-radius: 50% }
 .orbe::after {
   content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / .6), rgb(255 255 255 / 0) 34%), radial-gradient(circle at 42% 38%, rgb(37 10 74 / 0) 56%, rgb(37 10 74 / .3));
+  background:
+    radial-gradient(30% 19% at 35% 17%, rgb(255 255 255 / .95), rgb(255 255 255 / .35) 55%, transparent),
+    radial-gradient(46% 30% at 62% 88%, rgb(255 255 255 / .5), transparent),
+    radial-gradient(closest-side, transparent 84%, rgb(255 255 255 / .1) 91%, rgb(255 255 255 / .55) 98%, rgb(255 255 255 / .2)),
+    radial-gradient(circle at 46% 40%, transparent 42%, rgb(37 10 74 / .34) 68%);
 }
-.orbe.grande { --t: var(--orbe); overflow: visible; margin-block: .3rem .6rem }
+.orbe.grande { --t: var(--orbe); overflow: visible; margin-block: .5rem 1.3rem }
 .orbe.grande b { position: absolute; inset: 0; border-radius: 50%; overflow: hidden }
-.orbe.grande::before {
-  content: ""; position: absolute; left: 12%; right: 12%; bottom: -8%; height: 13%; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--tinte) 25%, var(--noche)), transparent); opacity: .7;
+.orbe.grande::after {
+  background:
+    radial-gradient(5% 4% at 64% 20%, #fff 30%, transparent),
+    radial-gradient(27% 14% at 36% 15%, rgb(255 255 255 / .95), rgb(255 255 255 / .4) 60%, transparent),
+    radial-gradient(44% 24% at 60% 88%, rgb(255 255 255 / .55), transparent),
+    radial-gradient(closest-side, transparent 86%, rgb(255 255 255 / .08) 92%, rgb(255 255 255 / .7) 98.5%, rgb(255 255 255 / .3)),
+    radial-gradient(circle at 46% 38%, transparent 40%, rgb(37 10 74 / .4) 69%);
+  box-shadow: inset 0 calc(var(--t) * -.05) calc(var(--t) * .12) color-mix(in oklab, var(--tinte) 70%, #fff), 0 calc(var(--t) * .06) calc(var(--t) * .2) calc(var(--t) * -.06) rgb(20 2 48 / .55);
 }
-.orbe.vivo i { animation: gira 38s linear infinite }
+/* La sombra: oscura afuera y con la luz de color que atraviesa el vidrio */
+.orbe.grande::before {
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: -10%; height: 17%; border-radius: 50%;
+  background: radial-gradient(38% 34% at 53% 52%, color-mix(in oklab, var(--tinte) 80%, #fff), transparent), radial-gradient(closest-side, rgb(20 2 48 / .75), transparent);
+}
+.orbe.vivo i { animation: gira 38s linear infinite; will-change: transform }
 .orbe.respira { animation: respira 9s ease-in-out infinite }
 @keyframes gira { to { transform: rotate(1turn) } }
 @keyframes respira { 50% { transform: scale(1.045) } }
@@ -132,13 +153,13 @@ nav button[aria-current=page] { background: var(--manzana); color: var(--noche) 
 
 .emociones { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center }
 .emociones button { display: flex; align-items: center; gap: .5rem; padding: .4rem .95rem .4rem .5rem; font-weight: 600 }
-.emociones button::before { content: ""; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .6), transparent 42%), var(--c); flex: none }
-.emociones button[aria-pressed=true] { background: var(--manzana); color: var(--noche) }
-.acciones { position: sticky; bottom: -1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem 0 1.3rem; background: linear-gradient(transparent, var(--fondo) 24%) }
+.emociones button::before { content: ""; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: radial-gradient(34% 22% at 36% 20%, rgb(255 255 255 / .95), transparent), radial-gradient(50% 32% at 60% 88%, rgb(255 255 255 / .45), transparent), radial-gradient(circle at 46% 40%, transparent 45%, rgb(37 10 74 / .3) 70%), var(--c); box-shadow: 0 2px 4px rgb(37 10 74 / .3); flex: none }
+.emociones button[aria-pressed=true] { background: var(--manzana); color: var(--noche); box-shadow: var(--tecla) }
+.acciones { position: sticky; z-index: 2; bottom: -1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem 0 1.3rem }
 .acciones button { min-height: 60px; padding-inline: .3rem }
 
 /* Invitación al body doubling */
-.invita, .invita:hover { width: 100%; display: flex; align-items: center; gap: 1rem; text-align: left; border-radius: 28px; padding: 1rem 1.1rem; background: var(--azul); color: #fff; font-weight: 400 }
+.invita, .invita:hover { width: 100%; display: flex; align-items: center; gap: 1rem; text-align: left; border-radius: 28px; padding: 1rem 1.1rem; background: var(--azul); color: #fff; font-weight: 400; box-shadow: var(--tecla) }
 .invita .orbe { --t: 4.2rem; margin: 0 }
 .invita strong { display: block; font-size: 1.1rem; line-height: 1.25 }
 
@@ -151,9 +172,10 @@ nav button[aria-current=page] { background: var(--manzana); color: var(--noche) 
 /* Calendario */
 .mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem }
 .mes > span { text-align: center; font-size: .85rem; color: var(--tinta2) }
-.mes button { padding: .25rem 0; min-height: 68px; border-radius: 18px; display: grid; gap: .1rem; justify-items: center; align-content: start; font-weight: 600; font-size: .88rem; background: light-dark(#ffffff8c, #37166099) }
+.mes button { padding: .25rem 0; min-height: 68px; border-radius: 18px; display: grid; gap: .1rem; justify-items: center; align-content: start; font-weight: 600; font-size: .88rem; background: light-dark(#ffffff8c, #37166099); box-shadow: inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .1)) }
 .mes button:hover { background: var(--plano) }
 .mes button[aria-pressed=true] { background: var(--plano); box-shadow: inset 0 0 0 3px var(--rosado) }
+.mes button.hoy:not([aria-pressed=true]) { box-shadow: var(--tecla) }
 .mes button.hoy { background: var(--manzana); color: var(--noche); font-weight: 800 }
 .mes .orbe { --t: min(2.15rem, 9.5vw) }
 .entrada { display: flex; gap: .9rem; align-items: flex-start; text-align: left; width: 100%; border-radius: 24px; padding: .9rem; font-weight: 400 }
@@ -163,12 +185,14 @@ nav button[aria-current=page] { background: var(--manzana); color: var(--noche) 
 /* Conversación */
 .charla { display: grid; gap: .8rem }
 .globos { display: grid; gap: .6rem; align-content: start }
-.globo { max-width: 86%; width: fit-content; padding: .7rem 1rem; border-radius: 24px 24px 24px 6px; background: var(--plano); white-space: pre-wrap; overflow-wrap: anywhere }
+.globo { max-width: 86%; width: fit-content; padding: .7rem 1rem; border-radius: 24px 24px 24px 6px; background: var(--plano); box-shadow: var(--tarjeta); white-space: pre-wrap; overflow-wrap: anywhere }
 .globo.yo { justify-self: end; background: var(--azul); color: #fff; border-radius: 24px 24px 6px 24px }
-.redactar { position: sticky; bottom: -1.5rem; display: grid; gap: .5rem; padding: .9rem 0 1.2rem; background: linear-gradient(transparent, var(--fondo) 16%) }
+.redactar { position: sticky; z-index: 2; bottom: -1.5rem; display: grid; gap: .5rem; padding: .9rem 0 1.2rem }
+/* El fondo de las barras de abajo llega de borde a borde de la pantalla */
+.acciones::before, .redactar::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--lado)); background: linear-gradient(transparent, var(--fondo) 30%); pointer-events: none }
 .redactar .fila { flex-wrap: nowrap }
-.panel { background: var(--plano); border-radius: 28px; padding: 1.1rem; display: grid; gap: .8rem }
-.panel input, .panel select, .panel button:not(.fuerte):not(.suave) { background: var(--fondo) !important }
+.panel { box-shadow: var(--tarjeta); background: var(--plano); border-radius: 28px; padding: 1.1rem; display: grid; gap: .8rem }
+.panel input, .panel select, .panel button:not(.fuerte):not(.suave) { background: var(--hueco, var(--fondo)) !important }
 progress { width: 100%; height: 14px; accent-color: var(--rosado) }
 
 /* Compañía */
@@ -185,13 +209,13 @@ progress { width: 100%; height: 14px; accent-color: var(--rosado) }
 .opciones { display: flex; flex-wrap: wrap; gap: .5rem }
 .opciones button[aria-pressed=true] { background: var(--manzana) !important; color: var(--noche) }
 
-dialog { border: 0; border-radius: 32px; background: var(--plano); color: inherit; padding: 1.5rem; width: min(92vw, 440px) }
+dialog { box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 30px 70px -16px rgb(20 2 48 / .8); border: 0; border-radius: 32px; background: var(--plano); color: inherit; padding: 1.5rem; width: min(92vw, 440px) }
 dialog[open] { display: grid; gap: 1rem }
 dialog button:not(.fuerte) { background: var(--fondo) }
 dialog::backdrop { background: rgb(37 10 74 / .7) }
 #toast { position: fixed; left: 50%; top: calc(4rem + env(safe-area-inset-top)); box-shadow: 0 4px 18px rgb(37 10 74 / .35); transform: translateX(-50%); width: max-content; max-width: 90vw; background: var(--manzana); color: var(--noche); font-weight: 700; border-radius: 20px; padding: .55rem 1.1rem; display: flex; align-items: center; gap: .6rem; z-index: 5 }
 #toast:empty { display: none }
-#toast button { background: none; color: inherit; text-decoration: underline }
+#toast button { background: none; box-shadow: none; color: inherit; text-decoration: underline }
 
 /* Charla fluida */
 .charlando .extra { display: none }
@@ -214,6 +238,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none 
 /* Accesibilidad que se activa */
 :root[data-accesible] nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
 :root[data-accesible] nav button { max-width: none; min-height: 48px; font-size: .8rem }
+:root[data-contraste], :root[data-respira] { --hundido: none; --tarjeta: none; --tecla: none }
 :root[data-contraste] { --fondo: light-dark(#fff, #000); --plano: light-dark(#fff, #000); --tinta: light-dark(#000, #fff); --tinta2: light-dark(#000, #fff); --linea: light-dark(#000, #fff) }
 :root[data-contraste] main button, :root[data-contraste] .panel { border: 2px solid currentColor }
 :root[data-grandes] button, :root[data-grandes] select, :root[data-grandes] summary, :root[data-grandes] label.casilla { min-height: 64px }
@@ -276,3 +301,49 @@ dialog.enorme p { font-size: min(11vw, 3.6rem); font-weight: 800; line-height: 1
 .cuentas { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center }
 .cuentas button { width: 56px; min-height: 56px; padding: 0; border: 2px solid var(--tinta2) }
 .cuentas button[aria-pressed=true] { background: var(--manzana); color: var(--noche) }
+
+/* Vidrio translúcido. Con alto contraste y en las pantallas de calma todo sigue opaco. */
+:root:not([data-contraste]):not([data-respira]) {
+  --plano: light-dark(rgb(255 255 255 / .56), rgb(146 94 226 / .24));
+  --hueco: light-dark(rgb(255 255 255 / .55), rgb(14 0 36 / .34));
+  --tarjeta: inset 0 0 0 1px light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .15)), inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .22)), 0 12px 26px -12px light-dark(rgb(90 25 130 / .34), rgb(8 0 22 / .75));
+}
+/* Luces de color detrás: es lo que se ve a través del vidrio */
+:root:not([data-contraste]):not([data-respira]) body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform;
+  background:
+    radial-gradient(70% 34% at 100% 62%, light-dark(rgb(36 71 255 / .24), rgb(56 92 255 / .42)), transparent),
+    radial-gradient(75% 36% at 0% 80%, light-dark(rgb(255 95 180 / .4), rgb(255 95 180 / .36)), transparent),
+    radial-gradient(60% 24% at 72% 100%, light-dark(rgb(150 215 40 / .42), rgb(168 230 61 / .3)), transparent),
+    radial-gradient(60% 30% at 10% 36%, light-dark(rgb(140 80 240 / .2), rgb(150 92 240 / .32)), transparent);
+}
+:root:not([data-contraste]):not([data-respira]) nav { background: linear-gradient(rgb(122 58 214 / .84), rgb(82 22 170 / .92)) }
+:root:not([data-contraste]):not([data-respira]) nav button[aria-current=page] { background: color-mix(in srgb, var(--manzana) 90%, transparent) }
+:root:not([data-contraste]):not([data-respira]) button.fuerte:not(.activo) { background: color-mix(in srgb, var(--rosado) 86%, transparent) }
+:root:not([data-contraste]):not([data-respira]) .emociones button[aria-pressed=true] { background: color-mix(in srgb, var(--manzana) 86%, transparent) }
+:root:not([data-contraste]):not([data-respira]) .globo.yo { background: color-mix(in srgb, var(--azul) 82%, transparent) }
+:root:not([data-contraste]):not([data-respira]) .invita { background: color-mix(in srgb, var(--azul) 80%, transparent) }
+:root:not([data-contraste]):not([data-respira]) :is(.escena .dice, .escena .etiqueta, .escena .opciones button) { background: rgb(255 255 255 / .8) }
+:root:not([data-contraste]):not([data-respira]) dialog { background: light-dark(rgb(255 255 255 / .86), rgb(56 24 100 / .86)); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px) }
+:root:not([data-contraste]):not([data-respira]) .mensaje { background: color-mix(in srgb, var(--fondo) 72%, transparent) }
+:root:not([data-contraste]):not([data-respira]) :is(.acciones button:not(.fuerte), .redactar button:not(.fuerte):not(.activo), .redactar textarea) { background: light-dark(rgb(255 255 255 / .94), rgb(66 34 118 / .95)) }
+/* Quien pide menos transparencia en su teléfono la tiene */
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-contraste]):not([data-respira]) { --plano: light-dark(#fff, #371660); --hueco: var(--fondo) }
+  :root:not([data-contraste]):not([data-respira]) nav { background: var(--morado) }
+  :root:not([data-contraste]):not([data-respira]) dialog { background: var(--plano); backdrop-filter: none }
+}
+
+/* Calendario de vidrio: los días se distinguen de la bandeja sin perder la transparencia */
+:root:not([data-contraste]) .mes { background: linear-gradient(160deg, light-dark(rgb(255 255 255 / .42), rgb(255 255 255 / .08)), light-dark(rgb(150 90 224 / .17), rgb(20 0 48 / .28))); box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .1)); border-radius: 26px; padding: .6rem .4rem .45rem; margin-inline: -.4rem }
+:root:not([data-contraste]) .mes > span { color: var(--tinta); font-weight: 700 }
+:root:not([data-contraste]) .mes button:not(.hoy) { background: linear-gradient(160deg, light-dark(rgb(255 255 255 / .94), rgb(178 130 250 / .36)), light-dark(rgb(255 255 255 / .62), rgb(136 84 218 / .24))) }
+:root:not([data-contraste]) .mes button:not(.hoy):not([aria-pressed=true]) { box-shadow: inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .28)), 0 1px 3px light-dark(rgb(90 25 130 / .18), rgb(8 0 22 / .35)) }
+
+/* Teléfonos bajos: menos alto arriba para que las emociones asomen al abrir */
+@media (max-height: 740px) and (max-width: 559px) {
+  :root { --orbe: min(32vw, 17vh, 140px) }
+  .escena:not(.media):not(.sesion) { gap: .4rem; padding-block: .6rem .9rem }
+  .escena:not(.media):not(.sesion) h1 { font-size: 1.35rem }
+  .escena:not(.media):not(.sesion) .orbe.grande { margin-block: .2rem .7rem }
+}
