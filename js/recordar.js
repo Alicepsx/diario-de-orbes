@@ -1,7 +1,7 @@
 // Neurorecordatorio: cuentas, citas y lo que no quieres sostener en la cabeza. Solo recuerda; no paga nada.
 // Recordatorio: { id, texto, tipo: cuenta|cita|otro, fecha: 'AAAA-MM-DDTHH:mm' (hora local), repite: no|dia|semana|mes|ano, dia, pospuesto }
 import { h, toast, avisar, campana, nuevoId, diaLocal, hora } from './util.js';
-import { leer, guardar } from './datos.js';
+import { leer, guardar, ajustes } from './datos.js';
 import { nativo, Avisos } from './nativo.js';
 import { entender, tipoDe, ultimoDia } from './entender.js';
 import { pedirAvisos, programar, alCalendario, RECORDATORIOS } from './avisos.js';
@@ -69,7 +69,7 @@ export function reprogramar(limpiar) {
   if (!nativo) return;
   const ya = Date.now();
   programar(RECORDATORIOS, recordatorios().flatMap(avisosDe).filter(a => a.en > ya).sort((a, b) => a.en - b.en).slice(0, 200).map(({ en, vence, r }) => ({
-    en, title: 'Neurorecordatorio', body: `${r.texto}. ${frase(r, vence, en)}.`, channelId: 'recordatorios', actionTypeId: 'recordatorio', extra: { recordatorio: r.id },
+    en, title: 'Neurorecordatorio', body: ajustes.avisosConTexto ? `${r.texto}. ${frase(r, vence, en)}.` : 'Tienes algo anotado. Toca para verlo.', channelId: 'recordatorios', actionTypeId: 'recordatorio', extra: { recordatorio: r.id },
   })), limpiar);
 }
 

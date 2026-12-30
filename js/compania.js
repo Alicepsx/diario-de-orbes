@@ -2,7 +2,7 @@
 import { h, avisar, campana, nuevoId, toast } from './util.js';
 import { pedirAvisos, programar, alCalendario, COMPANIA } from './avisos.js';
 import { companero } from './emociones.js';
-import { leer, guardar } from './datos.js';
+import { leer, guardar, ajustes } from './datos.js';
 import { nativo, Diario } from './nativo.js';
 import { dictar, hayDictado, cancelarDictado, hablar } from './voz.js';
 import { charla, vistaConversar } from './charla.js';
@@ -11,6 +11,7 @@ import { borrador, tenir } from './hoy.js';
 const MIN = 60000;
 let s = leer('sesion', null), irA = () => {}, refrescar = null, bloqueo = null;
 const persistir = () => guardar('sesion', s);
+export const olvidarSesion = () => { s = null; persistir(); };
 const siguiente = () => s.pasos.find(p => !p.hecho)?.t;
 const enfoque = () => siguiente() || s.tarea;
 const azar = l => l[Math.floor(Math.random() * l.length)];
@@ -39,10 +40,11 @@ function traspasarAvisos() {
   const poner = (en, title, body) => { if (en > Date.now()) lista.push({ en, title, body, channelId: 'compania' }); };
   if (document.visibilityState === 'hidden' && s && !s.pausa) {
     const final = s.min && !s.avisado ? s.inicio + s.min * MIN : 0;
-    s.recordar.forEach(a => { if (a.en) poner(a.en, 'No olvides', a.t); });
+    const conTexto = ajustes.avisosConTexto; // si no, lo escrito no sale en la pantalla bloqueada
+    s.recordar.forEach(a => { if (a.en) poner(a.en, 'No olvides', conTexto ? a.t : 'Tienes algo anotado. Toca para verlo.'); });
     if (final) poner(final, 'Se cumplió el tiempo', 'Lo que hayas hecho cuenta. ¿Cerramos o seguimos un poco?');
     if (s.estilo !== 'silencio' && !s.avisado) {
-      for (let i = 0, en = s.check; i < 12 && (!final || en < final); i++, en += s.cada * MIN) poner(en, 'Aquí sigo contigo', `Vamos con «${enfoque()}».`);
+      for (let i = 0, en = s.check; i < 12 && (!final || en < final); i++, en += s.cada * MIN) poner(en, 'Aquí sigo contigo', conTexto ? `Vamos con «${enfoque()}».` : 'Sigamos con lo que estabas haciendo.');
     }
   }
   programar(COMPANIA, lista, !lista.length);

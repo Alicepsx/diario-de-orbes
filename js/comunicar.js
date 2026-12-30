@@ -3,6 +3,7 @@
 import { h, toast, nuevoId } from './util.js';
 import { ajustes, ajustar, leer, guardar } from './datos.js';
 import { hablar, dictar, hayDictado } from './voz.js';
+import { nativo, iphone } from './nativo.js';
 import { tenir } from './hoy.js';
 
 const FRASES = ['Soy una persona sorda. Escríbeme, por favor.', 'Ahora no puedo hablar. Te respondo escribiendo.', '¿Puedes repetirlo más despacio?', 'Necesito un momento.', 'Necesito salir de aquí.', 'Sí', 'No', 'Gracias'];
@@ -71,6 +72,8 @@ export function vistaComunicar() {
       h('div', { class: 'opciones' }, FRASES.map(f => h('button', { class: 'frase', onclick: () => { decir(f); mostrar(f); } }, f))),
       hayDictado && h('section', { class: 'panel' }, h('h2', {}, 'Lo que me dicen'),
         h('p', { class: 'nota' }, 'Acerca el teléfono a quien habla y verás sus palabras escritas. Puede equivocarse.'),
+        h('p', { class: 'nota' }, iphone ? 'Avísale antes: el micrófono va a oír su voz. No se guarda.'
+          : `Avísale antes: el micrófono va a oír su voz. No se guarda, pero puede enviarse ${nativo ? 'al servicio de dictado del teléfono' : 'al proveedor del navegador'}.`),
         h('div', {}, escuchar), oido),
     ];
   }

@@ -1,5 +1,7 @@
 import { h, toast, avisar } from './util.js';
-import { ajustes, ajustar, exportar, importar, guardar } from './datos.js';
+import { ajustes, ajustar, exportar, importar, guardar, limpiarCopias } from './datos.js';
+import { programar, COMPANIA, RECORDATORIOS } from './avisos.js';
+import { olvidarSesion } from './compania.js';
 import { MODELOS, activar, apagar, estado, alCambiarIA, cancelarDescarga, borrarModelos } from './ia.js';
 import { hablar, dictado } from './voz.js';
 import { vozPrecisa, olvidarFalloDeVoz } from './voz-local.js';
@@ -57,6 +59,7 @@ export function vistaAjustes(ir) {
     h('section', { class: 'panel' }, h('h2', {}, 'Conversar con Qwen'), h('p', { class: 'nota' }, 'Es una IA pequeña que corre en tu equipo. Puede equivocarse y no reemplaza a un profesional.'), ia),
     h('section', { class: 'panel' }, h('h2', {}, 'Voz'),
       casilla('Leer las respuestas en voz alta', 'voz', ajustes.voz, v => ajustar({ voz: v })),
+      h('p', { class: 'nota' }, 'Se prefieren las voces que funcionan sin internet. Si no hay ninguna en español, el proveedor de la voz podría recibir el texto que se lee.'),
       lista('Velocidad', 'velocidad', [[.8, 'Lenta'], [1, 'Normal'], [1.2, 'Rápida']], ajustes.velocidad, v => { ajustar({ velocidad: +v }); hablar('Así sueno ahora.', true); }),
       iphone && casilla('Entender mejor lo que digo', 'voz-precisa', vozPrecisa(), v => { olvidarFalloDeVoz(); ajustar({ vozPrecisa: v }); }),
       iphone && h('p', { class: 'nota' }, 'Usa un modelo de voz más grande: se equivoca menos, descarga unos 240 MB y tarda más en escribir. Si la app se cierra sola, apágalo.')),
@@ -70,14 +73,21 @@ export function vistaAjustes(ir) {
     h('section', { class: 'panel' }, h('h2', {}, 'Tus datos'),
       h('p', { class: 'nota' }, nativo
         ? 'El diario se guarda cifrado y solo en este teléfono. Si desinstalas la app, se pierde: haz copias. La copia no va cifrada, guárdala en un lugar seguro. '
-          + (dictado.local ? 'El dictado se hace dentro de tu teléfono.' : 'Según tu teléfono, el dictado puede enviar el audio a Google para convertirlo en texto.')
+          + (dictado.local ? 'El dictado se hace dentro de tu teléfono.' : 'Según tu teléfono, el dictado puede enviar el audio a su servicio de voz (suele ser Google) para convertirlo en texto.')
         : 'El diario se guarda cifrado y solo en este dispositivo. Si borras los datos del navegador o quitas la app de la pantalla de inicio, se pierde: haz copias. La copia no va cifrada, guárdala en un lugar seguro. '
           + (iphone ? 'El dictado se hace dentro de tu teléfono.' : 'El dictado de Chrome puede enviar el audio a Google para convertirlo en texto.')),
+      nativo && casilla('Mostrar lo que escribí en los avisos', 'avisos-texto', ajustes.avisosConTexto, v => { ajustar({ avisosConTexto: v }); reprogramar(true); }),
+      nativo && h('p', { class: 'nota' }, 'Apagado, el aviso solo dice que tienes algo anotado. Encendido, lo que escribiste puede verse en la pantalla bloqueada y queda guardado sin cifrar para poder avisarte.'),
       h('div', { class: 'fila' }, h('button', { onclick: exportar }, 'Guardar copia'), h('button', { onclick: () => archivo.click() }, 'Restaurar copia'), archivo),
       h('button', {
         class: 'suave', onclick: async () => {
-          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, frases, palabras y tu lugar tranquilo de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
-          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); guardar('hechos', null); guardar('frases', null); guardar('palabras', null); guardar('lugar', null); await escrito(); location.reload(); }
+          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, sesiones, frases, palabras y tu lugar tranquilo de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
+          if (i !== 1) return;
+          olvidarSesion();
+          for (const clave of ['entradas', 'borrador', 'recordatorios', 'hechos', 'frases', 'palabras', 'lugar']) guardar(clave, null);
+          await Promise.all([programar(COMPANIA, [], true), programar(RECORDATORIOS, [], true), limpiarCopias()]); // también los avisos ya puestos o mostrados
+          await escrito();
+          location.reload();
         }
       }, 'Borrar todo el diario')),
     h('section', { class: 'panel' }, h('h2', {}, 'Si estás en crisis'), listaAyuda()));

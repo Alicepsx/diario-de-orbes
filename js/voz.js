@@ -1,5 +1,6 @@
 // Única puerta a la voz: el resto de la app solo usa dictar, cancelarDictado, hablar y callar.
-import { ajustes } from './datos.js';
+import { ajustes, leer, guardar } from './datos.js';
+import { avisar } from './util.js';
 import { nativo, iphone, Voz } from './nativo.js';
 import { ReconocedorLocal } from './voz-local.js';
 
@@ -93,7 +94,17 @@ export function dictar({ parcial, fin, error, silencio = 0 }) {
   };
   const arrancar = () => { arranque = Date.now(); r.start(); };
   activo = control;
-  arrancar();
+  // La primera vez, si el audio puede salir del dispositivo, se avisa antes de abrir el micrófono.
+  if (iphone || dictado.local === true || leer('avisoVoz', false)) arrancar();
+  else avisar('Antes de dictar', nativo
+    ? 'Según tu teléfono, tu voz puede enviarse a su servicio de dictado (suele ser Google) para convertirla en texto. Neuroespacio no guarda el audio. Si prefieres que no, puedes escribir.'
+    : 'Este navegador puede enviar tu voz a su proveedor para convertirla en texto. Neuroespacio no guarda el audio. Si prefieres que no, puedes escribir.',
+  ['Entendido, dictar', 'Prefiero escribir']).then(i => {
+    if (i === 0) guardar('avisoVoz', true);
+    if (activo !== control) return; // ya se cambió de pantalla
+    if (i === 0) arrancar();
+    else { control.cancelar(); error('No abrí el micrófono. Puedes escribir.', ''); }
+  });
   return control;
 }
 

@@ -40,7 +40,7 @@ export function guardarEntrada(e) {
 }
 export const borrarEntrada = id => guardar('entradas', entradas().filter(x => x.id !== id));
 
-const AJUSTES = { accesible: false, vozPrecisa: null, respSentir: false, respEscuchar: false, respPausa: false, respVoz: true, modoComunicar: 'escribir', decirPalabra: true, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
+const AJUSTES = { accesible: false, vozPrecisa: null, respSentir: false, respEscuchar: false, respPausa: false, respVoz: true, modoComunicar: 'escribir', decirPalabra: true, avisosConTexto: false, voz: true, velocidad: 1, quieto: false, tema: 'auto', escala: 1, modelo: null };
 export const ajustes = { ...AJUSTES, ...leer('ajustes', {}) };
 export function ajustar(cambios) {
   Object.assign(ajustes, cambios);
@@ -55,12 +55,26 @@ export function aplicarAjustes() {
   r.style.setProperty('--escala', Math.max(ajustes.escala, ajustes.accesible ? 1.15 : 1));
 }
 
+// La copia sin cifrar que se crea para compartir no debe quedarse en la memoria temporal del teléfono.
+export async function limpiarCopias() {
+  if (!nativo) return;
+  try {
+    const { files } = await Archivos.readdir({ path: '', directory: 'CACHE' });
+    for (const f of files) {
+      const nombre = f.name ?? f;
+      if (/^diario-\d{4}-\d{2}-\d{2}\.json$/.test(nombre)) await Archivos.deleteFile({ path: nombre, directory: 'CACHE' });
+    }
+  } catch (e) { console.error(e); }
+}
+limpiarCopias(); // las de la vez anterior
+
 export async function exportar() {
   const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), hechos: leer('hechos', []), frases: leer('frases', []), palabras: leer('palabras', []), lugar: leer('lugar', null) }, null, 2);
   const nombre = `diario-${new Date().toISOString().slice(0, 10)}.json`;
   if (nativo) {
     const sitio = { path: nombre, directory: 'CACHE' };
     try {
+      await limpiarCopias();
       const { uri } = await Archivos.writeFile({ ...sitio, data: texto, encoding: 'utf8' });
       await Compartir.share({ title: nombre, files: [uri], dialogTitle: 'Guardar copia del diario' });
     } catch (e) {
