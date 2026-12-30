@@ -21,6 +21,8 @@ const PROMESA = {
 };
 
 export const recordatorios = () => leer('recordatorios', []);
+// Lo ya marcado como «Hecho»: { hid, texto, vence (cuándo tocaba), en (cuándo se marcó) }. Lo más reciente primero.
+const hechos = () => leer('hechos', []);
 const local = f => `${diaLocal(f)}T${String(f.getHours()).padStart(2, '0')}:${String(f.getMinutes()).padStart(2, '0')}`;
 const cuando = r => +new Date(r.fecha);
 
@@ -78,8 +80,10 @@ function hecho(id, alTerminar) {
   let f = null;
   if (r.repite !== 'no') { f = siguiente(r, cuando(r)); while (f <= Date.now()) f = siguiente(r, f); }
   cambiar(id, x => f && { ...x, fecha: local(f), pospuesto: null });
+  const hid = nuevoId();
+  guardar('hechos', [{ hid, texto: r.texto, vence: r.fecha, en: Date.now() }, ...hechos()].slice(0, 60));
   alTerminar?.();
-  toast(f ? `Hecho. Vuelvo a acordarme ${fechaCorta(f)}` : 'Hecho. Una cosa menos en la cabeza', 'Deshacer', () => { guardarTodos(antes); alTerminar?.(); });
+  toast(f ? `Hecho. Vuelvo a acordarme ${fechaCorta(f)}` : 'Hecho. Una cosa menos en la cabeza', 'Deshacer', () => { guardar('hechos', hechos().filter(x => x.hid !== hid)); guardarTodos(antes); alTerminar?.(); });
 }
 async function masTarde(id, alTerminar) {
   const r = recordatorios().find(x => x.id === id);
@@ -109,6 +113,22 @@ function fila(r, ir, repintar) {
       h('button', { class: activo ? 'fuerte' : '', 'aria-label': `Hecho: ${r.texto}`, onclick: () => hecho(r.id, repintar) }, 'Hecho'),
       activo && h('button', { 'aria-label': `Más tarde: ${r.texto}`, onclick: () => masTarde(r.id, repintar) }, 'Más tarde'),
       h('button', { class: 'suave', 'aria-label': `Editar: ${r.texto}`, onclick: () => ir('recordar', { editar: r.id }) }, 'Editar')));
+}
+
+const diaLargo = f => new Date(f).toLocaleDateString('es', { day: 'numeric', month: 'long', ...(new Date(f).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
+
+function listaHechos(repintar) {
+  const l = hechos();
+  if (!l.length) return '';
+  return h('details', { class: 'panel hechos', open: true },
+    h('summary', {}, `Hecho (${l.length})`),
+    h('ul', { class: 'pasos' }, l.map(x => h('li', { class: 'listo' },
+      h('div', {}, h('strong', {}, `✓ ${x.texto}`), h('p', { class: 'nota' }, `Marcado el ${diaLargo(x.en)} · tocaba el ${diaLargo(x.vence)}`))))),
+    h('div', {}, h('button', { class: 'suave', onclick: () => {
+      guardar('hechos', null);
+      repintar();
+      toast('Lista vaciada', 'Deshacer', () => { guardar('hechos', l); repintar(); });
+    } }, 'Vaciar esta lista')));
 }
 
 // Tarjeta para «Hoy»: solo lo que toca, y poco.
@@ -206,7 +226,8 @@ export function vistaRecordar(ir, { editar } = {}) {
     const grupo = (t, x) => x.length ? h('section', { class: 'panel' }, h('h2', {}, t), h('ul', { class: 'pasos' }, x.map(r => fila(r, ir, pintar)))) : '';
     listas.replaceChildren(grupo('Ahora', ya), grupo('Próximos 7 días', semana),
       luego.length ? h('details', { open: !ya.length && !semana.length }, h('summary', {}, `Más adelante (${luego.length})`), h('ul', { class: 'pasos' }, luego.map(r => fila(r, ir, pintar)))) : '',
-      l.length ? '' : h('p', { class: 'nota' }, 'Todavía no hay nada anotado. Empieza por la cuenta que más se te olvida.'));
+      l.length ? '' : h('p', { class: 'nota' }, hechos().length ? 'No queda nada pendiente.' : 'Todavía no hay nada anotado. Empieza por la cuenta que más se te olvida.'),
+      listaHechos(pintar));
   };
   pintar();
   const el = h('div', { class: 'pila' },

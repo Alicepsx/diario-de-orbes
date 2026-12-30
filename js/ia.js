@@ -126,7 +126,7 @@ La app ya tiene guías escritas para dormir, ataque de ansiedad, meltdown y desb
 // Las crisis no se dejan al modelo: siempre se responde con este mensaje fijo.
 const CRISIS = /suicid|matarme|quitarme la vida|acabar con mi vida|no quiero (seguir )?(vivir|viviendo)|no quiero seguir viv|quiero morir|quisiera morir|quisiera estar muert|hacerme da[ñn]o|lastimarme|autolesi|cortarme (las venas|los brazos|las muñecas|las piernas|la piel)/i;
 export const esCrisis = t => CRISIS.test(t);
-export const TEXTO_CRISIS = 'Gracias por decirlo. Esto es importante y mereces a una persona contigo ahora, no solo una app. Si hay peligro inmediato, llama al número de emergencias de tu país. En findahelpline.com puedes encontrar una línea de ayuda gratuita donde vives. ¿Hay alguien de confianza a quien puedas llamar o escribir en este momento?';
+export const TEXTO_CRISIS = 'Gracias por decirlo. Esto es importante y mereces a una persona contigo ahora, no solo una app. Si hay peligro inmediato, llama al número de emergencias de tu país. En Chile puedes llamar gratis al *4141; si hay peligro inmediato, al 131. Hay más líneas en Respirar, en «Líneas de ayuda». Fuera de Chile, en findahelpline.com. ¿Hay alguien de confianza a quien puedas llamar o escribir en este momento?';
 
 const azar = l => l[Math.floor(Math.random() * l.length)];
 function respuestaSencilla(texto, tarea) {

@@ -56,7 +56,7 @@ export function aplicarAjustes() {
 }
 
 export async function exportar() {
-  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), frases: leer('frases', []), palabras: leer('palabras', []), lugar: leer('lugar', null) }, null, 2);
+  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), hechos: leer('hechos', []), frases: leer('frases', []), palabras: leer('palabras', []), lugar: leer('lugar', null) }, null, 2);
   const nombre = `diario-${new Date().toISOString().slice(0, 10)}.json`;
   if (nativo) {
     const sitio = { path: nombre, directory: 'CACHE' };
@@ -90,6 +90,13 @@ export function importar(texto) {
       .map(r => ({ id: r.id, texto: r.texto, tipo: r.tipo, fecha: r.fecha, repite: r.repite, dia: +r.dia || new Date(r.fecha).getDate(), pospuesto: +r.pospuesto || null }));
     const suyos = new Set(nuevos.map(r => r.id));
     guardar('recordatorios', [...leer('recordatorios', []).filter(r => !suyos.has(r.id)), ...nuevos]);
+  }
+  if (Array.isArray(datos.hechos)) {
+    const nuevos = datos.hechos
+      .filter(x => x && typeof x.hid === 'string' && typeof x.texto === 'string' && !isNaN(Date.parse(x.vence)) && Number.isFinite(x.en))
+      .map(x => ({ hid: x.hid, texto: x.texto, vence: x.vence, en: x.en }));
+    const suyos = new Set(nuevos.map(x => x.hid));
+    guardar('hechos', [...leer('hechos', []).filter(x => !suyos.has(x.hid)), ...nuevos].sort((a, b) => b.en - a.en).slice(0, 60));
   }
   if (typeof datos.lugar?.nombre === 'string') guardar('lugar', { nombre: datos.lugar.nombre, descripcion: String(datos.lugar.descripcion || '') });
   if (Array.isArray(datos.frases)) guardar('frases', [...new Set([...leer('frases', []), ...datos.frases.filter(x => typeof x === 'string')])]);

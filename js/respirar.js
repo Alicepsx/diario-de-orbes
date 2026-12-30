@@ -4,6 +4,7 @@ import { ajustes, ajustar, leer, guardar } from './datos.js';
 import { orbe } from './emociones.js';
 import { tenir } from './hoy.js';
 import { sostenerPantalla } from './compania.js';
+import { listaAyuda } from './ayuda.js';
 import { sesionGuiada } from './guiada.js';
 import { GUIAS, POR_QUE } from './guias.js';
 import { EJERCICIOS, NECESIDADES, SIN_AIRE, PAUSA_OPCIONAL } from './ejercicios.js';
@@ -47,6 +48,7 @@ export function vistaRespirar(ir, { necesidad, ejercicio, guia } = {}) {
       h('div', { class: 'pila' }, POR_QUE.map(t => h('p', {}, t)))),
     NECESIDADES.map(n => h('button', { class: 'necesidad', style: `--c:${n.color}`, onclick: () => ir('respirar', n.guia ? { guia: n.guia } : { necesidad: n.id, ejercicio: n.ejercicios[0] }) },
       h('strong', {}, n.nombre), h('span', {}, n.nota))),
+    h('details', { class: 'panel' }, h('summary', {}, '¿Necesitas hablar con alguien? Líneas de ayuda'), listaAyuda()),
     h('section', { class: 'panel' }, h('h2', {}, 'Sin pensar en respirar'),
       h('p', { class: 'nota' }, 'A veces fijarse en el aire incomoda más. Esto también sirve.'),
       SIN_AIRE.map(id => h('button', { onclick: () => ir('respirar', { ejercicio: id }) }, EJERCICIOS[id].nombre))),

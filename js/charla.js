@@ -159,6 +159,7 @@ export function vistaConversar(ir, { entrada, nueva } = {}) {
   const hueco = h('div');
   const pintarOrbe = () => { hueco.replaceChildren(orbe(e.emociones)); tenir(e.emociones); };
   pintarOrbe();
+  const guardada = () => entradas().some(x => x.id === e.id);
   const c = charla({
     soloFluida: true,
     abrir: ir,
@@ -168,29 +169,36 @@ export function vistaConversar(ir, { entrada, nueva } = {}) {
     alCambiar: () => {
       e.fecha ||= new Date().toISOString();
       e.texto = e.mensajes.filter(m => m.role === 'user').map(m => m.content).join('\n');
-      guardarEntrada(e);
-      gestion.forEach(b => { b.hidden = false; });
+      if (guardada()) guardarEntrada(e);
+      pintarGestion();
     },
   });
-  const gestion = [
-    h('button', { class: 'suave', hidden: !e.fecha, onclick: () => ir('compania', { nueva: true }) }, 'Empezar otra'),
-    h('button', {
-      class: 'suave', hidden: !e.fecha, onclick: () => {
-        c.cerrar(); // antes de copiar: así no vuelve a guardarse al salir
-        const copia = structuredClone(e);
-        ultima = null;
-        borrarEntrada(copia.id);
-        ir('calendario', { dia: copia.fecha });
-        toast('Conversación borrada', 'Deshacer', () => { guardarEntrada(copia); ir('calendario', { dia: copia.fecha }); });
-      }
-    }, 'Borrar')];
+  const guardarB = h('button', { onclick: () => { guardarEntrada(e); pintarGestion(); toast('Guardada en el calendario como conversación'); } }, 'Guardar en el calendario');
+  const otraB = h('button', { class: 'suave', onclick: () => ir('compania', { nueva: true }) }, 'Empezar otra');
+  const borrarB = h('button', {
+    class: 'suave', onclick: () => {
+      c.cerrar(); // antes de copiar: así no vuelve a guardarse al salir
+      const copia = structuredClone(e);
+      ultima = null;
+      borrarEntrada(copia.id);
+      ir('calendario', { dia: copia.fecha });
+      toast('Conversación borrada', 'Deshacer', () => { guardarEntrada(copia); ir('calendario', { dia: copia.fecha }); });
+    }
+  }, 'Borrar del calendario');
+  const gestion = [guardarB, otraB, borrarB];
+  const pintarGestion = () => {
+    guardarB.hidden = !e.fecha || guardada();
+    otraB.hidden = !e.fecha;
+    borrarB.hidden = !guardada();
+  };
+  pintarGestion();
   const el = h('div', { class: 'pila' },
     h('div', { class: 'fila' }, hueco, h('h1', { class: 'crece' }, 'Conversemos')),
     h('div', { class: 'extra' },
-      h('p', { class: 'nota' }, 'Otra forma de hacer tu entrada: hablamos y queda escrita en tu calendario.'),
+      h('p', { class: 'nota' }, 'Se va escribiendo mientras hablamos. No se guarda audio, y solo va a tu calendario si tocas «Guardar».'),
       gestion),
     h('details', { class: 'extra' }, h('summary', {}, 'Emoción de esta charla'),
-      h('div', { class: 'pila' }, selector(e.emociones, () => { pintarOrbe(); if (e.fecha) guardarEntrada(e); }))),
+      h('div', { class: 'pila' }, selector(e.emociones, () => { pintarOrbe(); if (guardada()) guardarEntrada(e); }))),
     !e.mensajes.length && h('button', { class: 'invita extra', onclick: () => ir('compania', { modo: 'hacer' }) }, companero(),
       h('span', {}, h('strong', {}, '¿Tienes algo que hacer?'), 'Conversemos mientras lo haces. Eso es body doubling.')),
     c.el);

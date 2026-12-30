@@ -8,6 +8,7 @@ import { vistaAjustes } from './ajustes.js';
 import { vistaComunicar } from './comunicar.js';
 import { vistaRespirar } from './respirar.js';
 import { reactivar } from './ia.js';
+import { tutorialSiEsNuevo } from './tutorial.js';
 import { nativo, iphone, App } from './nativo.js';
 import { despertarSonido } from './util.js';
 
@@ -36,6 +37,7 @@ document.getElementById('ir-ajustes').addEventListener('click', () => ir('ajuste
 ir('hoy');
 iniciarCompania(ir);
 iniciarRecordatorios(ir);
+tutorialSiEsNuevo(ir);
 setTimeout(reactivar, 3000); // primero que la pantalla responda; después se carga Qwen
 navigator.storage?.persist?.();
 if (iphone) despertarSonido();
@@ -44,7 +46,8 @@ if (!nativo) navigator.serviceWorker?.register('sw.js').catch(e => console.error
 // Botón o gesto «atrás» de Android
 if (nativo) App.addListener('backButton', () => {
   const d = document.querySelector('dialog[open]');
-  if (d) d.close();
+  if (d?.id === 'tutorial') d.dispatchEvent(new Event('close')); // se cierra y se limpia al instante
+  else if (d) d.close();
   else if (document.documentElement.dataset.respira) ir('respirar');
   else if (actual !== 'hoy') ir('hoy');
   else App.minimizeApp();

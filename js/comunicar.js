@@ -129,6 +129,6 @@ export function vistaComunicar() {
     contenido.replaceChildren(...(ajustes.modoComunicar === 'tablero' ? tablero() : escribir()).filter(Boolean));
   }
   pintarModo();
-  const el = h('div', { class: 'pila' }, h('h1', {}, 'Comunicar'), h('div', { class: 'opciones' }, modos), contenido, grande);
+  const el = h('div', { class: 'pila' }, h('h1', {}, 'Comunicar'), h('div', { class: 'opciones seg' }, modos), contenido, grande);
   return { el, cerrar: () => control?.cancelar() };
 }

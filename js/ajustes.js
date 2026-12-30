@@ -6,6 +6,8 @@ import { vozPrecisa, olvidarFalloDeVoz } from './voz-local.js';
 import { nativo, iphone } from './nativo.js';
 import { escrito } from './datos.js';
 import { tenir } from './hoy.js';
+import { abrirTutorial } from './tutorial.js';
+import { listaAyuda } from './ayuda.js';
 import { reprogramar } from './recordar.js';
 
 const lista = (titulo, id, opciones, valor, alCambiar) => h('label', { class: 'campo' }, titulo,
@@ -51,6 +53,7 @@ export function vistaAjustes(ir) {
   });
   const el = h('div', { class: 'pila' },
     h('h1', {}, 'Ajustes'),
+    h('div', {}, h('button', { onclick: () => abrirTutorial(ir) }, 'Ver el tutorial')),
     h('section', { class: 'panel' }, h('h2', {}, 'Conversar con Qwen'), h('p', { class: 'nota' }, 'Es una IA pequeña que corre en tu equipo. Puede equivocarse y no reemplaza a un profesional.'), ia),
     h('section', { class: 'panel' }, h('h2', {}, 'Voz'),
       casilla('Leer las respuestas en voz alta', 'voz', ajustes.voz, v => ajustar({ voz: v })),
@@ -74,11 +77,9 @@ export function vistaAjustes(ir) {
       h('button', {
         class: 'suave', onclick: async () => {
           const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, frases, palabras y tu lugar tranquilo de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
-          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); guardar('frases', null); guardar('palabras', null); guardar('lugar', null); await escrito(); location.reload(); }
+          if (i === 1) { guardar('entradas', null); guardar('borrador', null); guardar('recordatorios', null); guardar('hechos', null); guardar('frases', null); guardar('palabras', null); guardar('lugar', null); await escrito(); location.reload(); }
         }
       }, 'Borrar todo el diario')),
-    h('section', { class: 'panel' }, h('h2', {}, 'Si estás en crisis'),
-      h('p', {}, 'Llama al número de emergencias de tu país si hay peligro inmediato. También hay líneas gratuitas en cada país:'),
-      h('p', {}, h('a', { href: 'https://findahelpline.com', target: '_blank', rel: 'noopener noreferrer' }, 'findahelpline.com'))));
+    h('section', { class: 'panel' }, h('h2', {}, 'Si estás en crisis'), listaAyuda()));
   return { el, cerrar: soltar };
 }

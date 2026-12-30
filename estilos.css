@@ -227,6 +227,9 @@ button.fluida.activo, button.fluida.activo:hover { background: var(--manzana); c
 /* Neurorecordatorio */
 .pasos .recordatorio { display: grid; gap: .5rem; padding-block: .5rem }
 .pasos .recordatorio + .recordatorio { border-top: 2px solid var(--linea) }
+.pasos .listo { justify-content: flex-start; padding-block: .35rem; color: var(--tinta2); opacity: .8; filter: grayscale(1) }
+.pasos .listo p { margin: 0 }
+:root[data-accesible] .pasos .listo { opacity: 1 }
 .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
 input[type=date], input[type=time] { appearance: none; -webkit-appearance: none }
 
@@ -302,43 +305,83 @@ dialog.enorme p { font-size: min(11vw, 3.6rem); font-weight: 800; line-height: 1
 .cuentas button { width: 56px; min-height: 56px; padding: 0; border: 2px solid var(--tinta2) }
 .cuentas button[aria-pressed=true] { background: var(--manzana); color: var(--noche) }
 
-/* Vidrio translúcido. Con alto contraste y en las pantallas de calma todo sigue opaco. */
+/* Liquid glass: vidrio casi sin color con un hilo de luz, sobre ondas. Con alto contraste y en las pantallas de calma todo sigue opaco. */
 :root:not([data-contraste]):not([data-respira]) {
-  --plano: light-dark(rgb(255 255 255 / .56), rgb(146 94 226 / .24));
-  --hueco: light-dark(rgb(255 255 255 / .55), rgb(14 0 36 / .34));
-  --tarjeta: inset 0 0 0 1px light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .15)), inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .22)), 0 12px 26px -12px light-dark(rgb(90 25 130 / .34), rgb(8 0 22 / .75));
+  --fondo: light-dark(#f7ebfc, #180631);
+  --v1: light-dark(rgb(255 255 255 / .72), rgb(255 255 255 / .15));
+  --v2: light-dark(rgb(255 255 255 / .36), rgb(255 255 255 / .05));
+  --borde: light-dark(rgb(255 255 255 / .65), rgb(255 255 255 / .13));
+  --luz: light-dark(#fff, rgb(255 255 255 / .72));
+  --luz2: light-dark(#fff, rgb(255 255 255 / .42));
+  --brillo: light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .2));
+  --sombra: light-dark(rgb(90 25 130 / .24), rgb(5 0 18 / .6));
+  --barra: light-dark(rgb(255 255 255 / .52), rgb(52 20 96 / .5));
+  --sel: light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .2));
+  --selt: light-dark(#b00e6b, #c4f56a);
+  --vidrio: linear-gradient(150deg, var(--v1), var(--v2));
+  --lima: linear-gradient(150deg, rgb(196 245 106 / .96), rgb(150 214 44 / .84));
+  --canto: inset 0 0 0 1px var(--borde), inset 1.2px 1.2px .6px -.6px var(--luz), inset -1.2px -1.2px .6px -.6px var(--luz2);
+  --plano: var(--v2);
+  --hueco: light-dark(rgb(255 255 255 / .6), rgb(10 0 28 / .34));
+  --tarjeta: var(--canto), inset 0 9px 14px -11px var(--brillo), inset 0 -9px 14px -11px var(--brillo), 0 12px 24px -14px var(--sombra);
+  --tecla: var(--tarjeta);
+  --linea: light-dark(rgb(150 80 200 / .28), rgb(255 255 255 / .2));
 }
-/* Luces de color detrás: es lo que se ve a través del vidrio */
-:root:not([data-contraste]):not([data-respira]) body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform;
-  background:
-    radial-gradient(70% 34% at 100% 62%, light-dark(rgb(36 71 255 / .24), rgb(56 92 255 / .42)), transparent),
-    radial-gradient(75% 36% at 0% 80%, light-dark(rgb(255 95 180 / .4), rgb(255 95 180 / .36)), transparent),
-    radial-gradient(60% 24% at 72% 100%, light-dark(rgb(150 215 40 / .42), rgb(168 230 61 / .3)), transparent),
-    radial-gradient(60% 30% at 10% 36%, light-dark(rgb(140 80 240 / .2), rgb(150 92 240 / .32)), transparent);
-}
-:root:not([data-contraste]):not([data-respira]) nav { background: linear-gradient(rgb(122 58 214 / .84), rgb(82 22 170 / .92)) }
-:root:not([data-contraste]):not([data-respira]) nav button[aria-current=page] { background: color-mix(in srgb, var(--manzana) 90%, transparent) }
-:root:not([data-contraste]):not([data-respira]) button.fuerte:not(.activo) { background: color-mix(in srgb, var(--rosado) 86%, transparent) }
-:root:not([data-contraste]):not([data-respira]) .emociones button[aria-pressed=true] { background: color-mix(in srgb, var(--manzana) 86%, transparent) }
-:root:not([data-contraste]):not([data-respira]) .globo.yo { background: color-mix(in srgb, var(--azul) 82%, transparent) }
-:root:not([data-contraste]):not([data-respira]) .invita { background: color-mix(in srgb, var(--azul) 80%, transparent) }
-:root:not([data-contraste]):not([data-respira]) :is(.escena .dice, .escena .etiqueta, .escena .opciones button) { background: rgb(255 255 255 / .8) }
-:root:not([data-contraste]):not([data-respira]) dialog { background: light-dark(rgb(255 255 255 / .86), rgb(56 24 100 / .86)); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px) }
-:root:not([data-contraste]):not([data-respira]) .mensaje { background: color-mix(in srgb, var(--fondo) 72%, transparent) }
-:root:not([data-contraste]):not([data-respira]) :is(.acciones button:not(.fuerte), .redactar button:not(.fuerte):not(.activo), .redactar textarea) { background: light-dark(rgb(255 255 255 / .94), rgb(66 34 118 / .95)) }
+/* Las ondas van en una capa fija: al deslizar no se vuelven a pintar */
+:root:not([data-contraste]):not([data-respira]) body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform; background: url(ondas-claro.svg) center / 100% 100% }
+@media (prefers-color-scheme: dark) { :root:not([data-contraste]):not([data-respira]):not([data-tema=claro]) body::before { background-image: url(ondas-oscuro.svg) } }
+:root:not([data-contraste]):not([data-respira])[data-tema=oscuro] body::before { background-image: url(ondas-oscuro.svg) }
+
+/* Cabecera y escenario se funden con el fondo; la franja morada queda solo bajo la barra del teléfono */
+:root:not([data-contraste]):not([data-respira]) header { background: linear-gradient(var(--morado) 0 var(--safe-area-inset-top, env(safe-area-inset-top)), transparent 0); color: var(--tinta); padding-bottom: .45rem }
+:root:not([data-contraste]):not([data-respira]) #marca small { color: var(--tinta2) }
+:root:not([data-contraste]):not([data-respira]) header button.suave { background: var(--vidrio); box-shadow: var(--canto); color: var(--tinta); text-decoration: none; padding-inline: 1.1rem; margin-right: 0 }
+:root:not([data-contraste]):not([data-respira]) .escena { background: none; box-shadow: none; color: var(--tinta) }
+:root:not([data-contraste]):not([data-respira]) .escena .nota { color: var(--tinta2) }
+:root:not([data-contraste]):not([data-respira]) :is(.escena .dice, .escena .etiqueta) { background: var(--vidrio); color: var(--tinta); box-shadow: var(--tarjeta) }
+:root:not([data-contraste]):not([data-respira]) .escena .opciones button { background: none; color: var(--tinta) }
+:root:not([data-contraste]):not([data-respira]) .aro { background: conic-gradient(var(--manzana) calc(var(--queda, 1) * 1turn), color-mix(in srgb, var(--tinta) 18%, transparent) 0) }
+:root:not([data-contraste]):not([data-respira]) h1 { font-weight: 650 }
+
+/* Piezas de vidrio */
+:root:not([data-contraste]):not([data-respira]) button:where(:not(.fuerte):not(.suave):not(.activo)) { background-image: var(--vidrio); background-color: transparent; font-weight: 600 }
+:root:not([data-contraste]):not([data-respira]) :is(.panel, .globo:not(.yo), .necesidad, .entrada, .tira, .invita) { background-image: var(--vidrio); background-color: transparent; box-shadow: var(--tarjeta) }
+:root:not([data-contraste]):not([data-respira]) .globo.yo { background: color-mix(in srgb, var(--azul) 84%, transparent); box-shadow: var(--canto) }
+:root:not([data-contraste]):not([data-respira]) .invita { background: linear-gradient(150deg, rgb(78 112 255 / .9), rgb(36 71 255 / .72)) }
+:root:not([data-contraste]):not([data-respira]) button.fuerte:not(.activo) { background: linear-gradient(150deg, light-dark(rgb(226 44 146 / .95), rgb(255 168 217 / .97)), light-dark(rgb(196 10 116 / .9), rgb(255 104 184 / .88))) }
+:root:not([data-contraste]):not([data-respira]) :is(.emociones button[aria-pressed=true], .mes button.hoy, button.activo) { background: var(--lima); color: var(--noche) }
+:root:not([data-contraste]):not([data-respira]) .mes button.hoy:not([aria-pressed=true]) { box-shadow: var(--canto) }
+:root:not([data-contraste]):not([data-respira]) dialog { background: light-dark(rgb(255 255 255 / .86), rgb(48 20 90 / .86)); box-shadow: var(--canto), 0 30px 70px -16px rgb(20 2 48 / .8); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px) }
+:root:not([data-contraste]):not([data-respira]) .mensaje { background: color-mix(in srgb, var(--fondo) 80%, transparent); border-radius: 0 0 24px 24px }
+
+/* Selector en cápsula */
+:root:not([data-contraste]):not([data-respira]) .seg { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: 5px; border-radius: 32px; background: var(--vidrio); box-shadow: var(--tarjeta) }
+:root:not([data-contraste]):not([data-respira]) .seg.modos { justify-self: center }
+:root:not([data-contraste]):not([data-respira]) .seg button:not(.fuerte) { background: none; box-shadow: none; color: var(--tinta) }
+:root:not([data-contraste]):not([data-respira]) .seg button[aria-pressed=true] { background: var(--sel) !important; color: var(--selt); font-weight: 700; box-shadow: var(--canto) }
+
+/* Barras flotantes: aquí (y en las ventanas) va el único difuminado */
+:root:not([data-contraste]):not([data-respira]) :is(nav, .acciones, .redactar) { background: var(--barra); box-shadow: var(--canto), 0 16px 32px -14px var(--sombra); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7) }
+:root:not([data-contraste]):not([data-respira]) nav { margin: 0 12px calc(8px + env(safe-area-inset-bottom)); padding: 6px; border-radius: 32px; color: var(--tinta) }
+:root:not([data-contraste]):not([data-respira]) nav button:not(.fuerte) { background: none; box-shadow: none; font-weight: 500 }
+:root:not([data-contraste]):not([data-respira]) nav button[aria-current=page] { background: var(--sel); color: var(--selt); font-weight: 700; box-shadow: var(--canto) }
+:root:not([data-contraste]):not([data-respira]) .acciones { bottom: -1.1rem; margin-inline: -6px; padding: 7px; gap: 7px; border-radius: 36px }
+:root:not([data-contraste]):not([data-respira]) .redactar { bottom: -1.1rem; margin-inline: -6px; padding: .6rem; border-radius: 30px }
+:root:not([data-contraste]):not([data-respira]) :is(.acciones, .redactar)::before { display: none }
+:root:not([data-contraste]):not([data-respira]) .acciones button { min-height: 56px }
+
+/* Calendario */
+:root:not([data-contraste]):not([data-respira]) .mes { background: var(--vidrio); box-shadow: var(--tarjeta); border-radius: 30px; padding: .7rem .45rem .55rem; margin-inline: -.4rem }
+:root:not([data-contraste]):not([data-respira]) .mes > span { color: var(--tinta2); font-weight: 600 }
+:root:not([data-contraste]):not([data-respira]) .mes button:not(.hoy) { background-image: var(--vidrio); border-radius: 15px }
+:root:not([data-contraste]):not([data-respira]) .mes button:not(.hoy):not([aria-pressed=true]) { box-shadow: inset 1px 1px .5px -.5px var(--luz2), inset 0 0 0 1px var(--borde) }
+:root:not([data-contraste]):not([data-respira]) .mes button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--rosado) }
+
 /* Quien pide menos transparencia en su teléfono la tiene */
 @media (prefers-reduced-transparency: reduce) {
-  :root:not([data-contraste]):not([data-respira]) { --plano: light-dark(#fff, #371660); --hueco: var(--fondo) }
-  :root:not([data-contraste]):not([data-respira]) nav { background: var(--morado) }
-  :root:not([data-contraste]):not([data-respira]) dialog { background: var(--plano); backdrop-filter: none }
+  :root:not([data-contraste]):not([data-respira]) { --v1: light-dark(#fff, #3d1c6c); --v2: light-dark(#fff, #341660); --barra: light-dark(#fff, #341660); --hueco: var(--fondo) }
+  :root:not([data-contraste]):not([data-respira]) dialog { background: var(--v2); backdrop-filter: none }
 }
-
-/* Calendario de vidrio: los días se distinguen de la bandeja sin perder la transparencia */
-:root:not([data-contraste]) .mes { background: linear-gradient(160deg, light-dark(rgb(255 255 255 / .42), rgb(255 255 255 / .08)), light-dark(rgb(150 90 224 / .17), rgb(20 0 48 / .28))); box-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .1)); border-radius: 26px; padding: .6rem .4rem .45rem; margin-inline: -.4rem }
-:root:not([data-contraste]) .mes > span { color: var(--tinta); font-weight: 700 }
-:root:not([data-contraste]) .mes button:not(.hoy) { background: linear-gradient(160deg, light-dark(rgb(255 255 255 / .94), rgb(178 130 250 / .36)), light-dark(rgb(255 255 255 / .62), rgb(136 84 218 / .24))) }
-:root:not([data-contraste]) .mes button:not(.hoy):not([aria-pressed=true]) { box-shadow: inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .28)), 0 1px 3px light-dark(rgb(90 25 130 / .18), rgb(8 0 22 / .35)) }
 
 /* Teléfonos bajos: menos alto arriba para que las emociones asomen al abrir */
 @media (max-height: 740px) and (max-width: 559px) {
@@ -347,3 +390,18 @@ dialog.enorme p { font-size: min(11vw, 3.6rem); font-weight: 800; line-height: 1
   .escena:not(.media):not(.sesion) h1 { font-size: 1.35rem }
   .escena:not(.media):not(.sesion) .orbe.grande { margin-block: .2rem .7rem }
 }
+
+/* Tutorial: tarjeta sobre el menú; lo demás se atenúa para mirar una sola cosa */
+dialog#tutorial { position: fixed; z-index: 6; inset: auto 12px var(--abajo, 120px) 12px; margin: 0 auto; width: auto; max-width: 440px; max-height: calc(100% - var(--abajo, 120px) - 12px); overflow-y: auto; gap: .6rem; padding: 1.1rem 1.2rem .8rem; border: 2px solid var(--rosado) }
+dialog#tutorial h2:focus { outline: none }
+/* Los botones del recorrido quedan siempre a la vista, aunque el texto no quepa */
+dialog#tutorial .mando { position: sticky; bottom: -.8rem; display: grid; gap: .3rem; margin: 0 -1.2rem -.8rem; padding: .5rem 1.2rem .6rem; background: light-dark(#faf0fd, #2b1150) }
+:root[data-contraste] dialog#tutorial .mando { background: var(--fondo) }
+dialog#tutorial .casilla { font-weight: 700 }
+:root[data-guiando] main { opacity: .55 }
+:root[data-guiando=menu] nav button[aria-current=page] { outline: 3px solid var(--rosado); outline-offset: 2px }
+:root[data-guiando=ajustes] #ir-ajustes { outline: 3px solid var(--rosado); outline-offset: 2px }
+
+/* Conversaciones guardadas: aparte de los orbes, con borde punteado y globo */
+.marca-charla { font-size: .8rem; line-height: 1 }
+.entrada.conversacion { border: 2px dashed var(--azul) }

@@ -152,7 +152,7 @@ export function campoVoz(props, alEnter, alDictar) {
 
 // Las dos formas de estar acompañado: mientras haces algo, o conversando.
 let modo = 'hacer';
-const modos = ir => h('div', { class: 'opciones modos extra', role: 'group', 'aria-label': 'Qué quieres hacer' },
+const modos = ir => h('div', { class: 'opciones seg modos extra', role: 'group', 'aria-label': 'Qué quieres hacer' },
   [['hacer', 'Hacer algo'], ['conversar', 'Conversar']].map(([v, t]) => h('button', { 'aria-pressed': String(v === modo), onclick: () => ir('compania', { modo: v }) }, t)));
 
 function preparar(ir) {

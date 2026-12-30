@@ -12,13 +12,16 @@ export function vistaCalendario(ir, { dia } = {}) {
   const hoy = diaLocal(new Date());
   let elegido = diaLocal(dia || new Date());
   let mes = new Date(+elegido.slice(0, 4), elegido.slice(5, 7) - 1, 1);
-  const deDia = d => [...new Set((porDia.get(d) || []).toReversed().flatMap(e => e.emociones))];
+  // Las conversaciones van aparte: no forman el orbe del día, llevan su propia marca.
+  const sinCharlas = d => (porDia.get(d) || []).filter(e => e.tipo !== 'charla');
+  const conCharla = d => (porDia.get(d) || []).some(e => e.tipo === 'charla');
+  const deDia = d => [...new Set(sinCharlas(d).toReversed().flatMap(e => e.emociones))];
 
   const abrir = e => e.mensajes && e.tipo === 'charla' ? ir('compania', { entrada: e }) : ir('entrada', { entrada: e, editando: true });
-  const tarjeta = (e, conFecha) => h('button', { class: 'entrada', onclick: () => abrir(e) },
+  const tarjeta = (e, conFecha) => h('button', { class: 'entrada' + (e.tipo === 'charla' ? ' conversacion' : ''), onclick: () => abrir(e) },
     orbe(e.emociones),
     h('div', { class: 'crece' },
-      h('div', { class: 'nota' }, [conFecha && fechaLarga(e.fecha), hora(e.fecha), TIPOS[e.tipo]].filter(Boolean).join(' · ')),
+      h('div', { class: 'nota' }, [e.tipo === 'charla' && '💬', conFecha && fechaLarga(e.fecha), hora(e.fecha), TIPOS[e.tipo]].filter(Boolean).join(' · ')),
       e.emociones.length ? h('strong', {}, nombres(e.emociones)) : '',
       e.texto ? h('p', {}, e.texto) : ''));
 
@@ -43,9 +46,9 @@ export function vistaCalendario(ir, { dia } = {}) {
           const d = diaLocal(new Date(mes.getFullYear(), mes.getMonth(), i + 1)), ids = deDia(d);
           return h('button', {
             class: d === hoy ? 'hoy' : '', 'aria-pressed': String(d === elegido),
-            'aria-label': `${fechaLarga(d + 'T12:00')}${ids.length ? ', ' + nombres(ids) : porDia.has(d) ? ', con entradas' : ''}`,
+            'aria-label': `${fechaLarga(d + 'T12:00')}${ids.length ? ', ' + nombres(ids) : sinCharlas(d).length ? ', con entradas' : ''}${conCharla(d) ? ', con conversación guardada' : ''}`,
             onclick: () => { elegido = d; pintarMes(); }
-          }, String(i + 1), porDia.has(d) ? orbe(ids) : '');
+          }, String(i + 1), sinCharlas(d).length ? orbe(ids) : '', conCharla(d) ? h('span', { class: 'marca-charla', 'aria-hidden': 'true' }, '💬') : '');
         })),
       h('h2', {}, fechaLarga(elegido + 'T12:00')),
       ...delDia.map(e => tarjeta(e)),
@@ -80,5 +83,5 @@ export function vistaCalendario(ir, { dia } = {}) {
     modo === 'mes' ? pintarMes() : pintarLinea();
   };
   pintar();
-  return h('div', { class: 'pila' }, h('h1', {}, 'Tus orbes'), h('div', { class: 'opciones' }, pestanas), cuerpo);
+  return h('div', { class: 'pila' }, h('h1', {}, 'Tus orbes'), h('div', { class: 'opciones seg' }, pestanas), cuerpo);
 }

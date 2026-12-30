@@ -1,7 +1,7 @@
 // Para abrir sin internet. Lo propio: primero la red (así llegan las actualizaciones). Librerías con versión fija: primero la copia.
 const CAJA = 'diario-v1';
-const PROPIOS = ['./', 'index.html', 'estilos.css', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png',
-  ...['app', 'comunicar', 'respirar', 'guias', 'guiada', 'derivar', 'ejercicios', 'ajustes', 'boveda', 'calendario', 'charla', 'compania', 'datos', 'emociones', 'entender', 'avisos', 'recordar', 'hoy', 'ia', 'ia-iphone', 'ia-worker', 'nativo', 'util', 'voz', 'voz-local', 'whisper-worker', 'vendor/capacitor'].map(n => `js/${n}.js`)];
+const PROPIOS = ['./', 'index.html', 'estilos.css', 'manifest.webmanifest', 'ondas-claro.svg', 'ondas-oscuro.svg', 'icono-180.png', 'icono-192.png', 'icono-512.png',
+  ...['app', 'comunicar', 'respirar', 'guias', 'guiada', 'derivar', 'tutorial', 'ayuda', 'ejercicios', 'ajustes', 'boveda', 'calendario', 'charla', 'compania', 'datos', 'emociones', 'entender', 'avisos', 'recordar', 'hoy', 'ia', 'ia-iphone', 'ia-worker', 'nativo', 'util', 'voz', 'voz-local', 'whisper-worker', 'vendor/capacitor'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(PROPIOS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
