@@ -62,37 +62,52 @@ export function dictar({ parcial, fin, error, silencio = 0 }) {
   callar();
   if (!hayDictado) { error('Este navegador no tiene dictado. Prueba con Chrome, o escribe.'); return null; }
 
-  let base = '', actual = '', parado = false, reloj, arranque = 0, cortos = 0;
+  let base = '', actual = '', parado = false, reloj, arranque = 0, cortos = 0, fallos = 0, reintento = null;
   const total = () => (base + ' ' + actual).replace(/\s+/g, ' ').trim();
   const r = new Reconocedor();
   r.lang = /^es-[A-Z]{2}$/.test(navigator.language) ? navigator.language : 'es-MX';
   r.interimResults = true;
   r.continuous = !/Android/.test(navigator.userAgent); // en Android el modo continuo repite frases
 
-  const soltar = () => { clearTimeout(reloj); r.onpausa = null; if (activo === control) activo = null; };
+  const soltar = () => { clearTimeout(reloj); clearTimeout(reintento); reintento = null; r.onpausa = null; if (activo === control) activo = null; };
   const control = {
-    parar() { if (!parado) { parado = true; clearTimeout(reloj); r.stop(); } },
+    parar() {
+      if (parado) return;
+      parado = true; clearTimeout(reloj);
+      if (reintento !== null) { soltar(); fin(total()); } // justo entre una escucha y la siguiente
+      else r.stop();
+    },
     cancelar() { parado = true; soltar(); r.onresult = r.onend = r.onerror = null; r.abort(); },
   };
   if (iphone) { r.silencio = silencio; r.onpausa = () => control.parar(); }
   r.onresult = ev => {
+    fallos = cortos = 0;
     actual = [...ev.results].map(x => x[0].transcript).join(' ');
     parcial(total());
     if (silencio && !iphone) { clearTimeout(reloj); reloj = setTimeout(control.parar, silencio); }
   };
   r.onerror = ev => {
     if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+    // Un tropiezo del servicio a mitad de lo que se cuenta no corta la grabación: se vuelve a escuchar.
+    const grave = ['not-allowed', 'service-not-allowed', 'language-not-supported', 'pausa'].includes(ev.error);
+    if (!iphone && !grave && total() && ++fallos <= 5) return;
     control.cancelar();
     error(ERRORES[ev.error] || 'El dictado se detuvo. Inténtalo otra vez.', total());
   };
   r.onend = () => {
     base = total(); actual = '';
     if (parado) { soltar(); fin(base); return; }
+    if (iphone) return arrancar();
     cortos = Date.now() - arranque < 500 ? cortos + 1 : 0;
-    if (cortos > 4) { soltar(); error('El dictado no está respondiendo. Puedes escribir mientras tanto.', base); return; }
-    arrancar(); // el navegador corta en las pausas: seguimos escuchando
+    if (cortos > 8) { soltar(); error('El dictado no está respondiendo. Puedes escribir mientras tanto.', base); return; }
+    // El teléfono y el navegador cortan en las pausas: seguimos escuchando hasta que toques «Parar».
+    // Un respiro antes de volver a empezar, porque algunos teléfonos aún no sueltan el micrófono.
+    reintento = setTimeout(arrancar, 250 + cortos * 250);
   };
-  const arrancar = () => { arranque = Date.now(); r.start(); };
+  const arrancar = () => {
+    reintento = null; arranque = Date.now();
+    try { r.start(); } catch (e) { console.error(e); r.onend?.(); }
+  };
   activo = control;
   // La primera vez, si el audio puede salir del dispositivo, se avisa antes de abrir el micrófono.
   if (iphone || dictado.local === true || leer('avisoVoz', false)) arrancar();

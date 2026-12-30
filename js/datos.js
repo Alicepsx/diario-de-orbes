@@ -69,7 +69,7 @@ export async function limpiarCopias() {
 limpiarCopias(); // las de la vez anterior
 
 export async function exportar() {
-  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), hechos: leer('hechos', []), frases: leer('frases', []), palabras: leer('palabras', []), lugar: leer('lugar', null) }, null, 2);
+  const texto = JSON.stringify({ app: 'diario-de-orbes', version: 1, entradas: entradas(), recordatorios: leer('recordatorios', []), hechos: leer('hechos', []), frases: leer('frases', []), palabras: leer('palabras', []), lugar: leer('lugar', null), contacto: leer('contacto', null) }, null, 2);
   const nombre = `diario-${new Date().toISOString().slice(0, 10)}.json`;
   if (nativo) {
     const sitio = { path: nombre, directory: 'CACHE' };
@@ -113,6 +113,8 @@ export function importar(texto) {
     guardar('hechos', [...leer('hechos', []).filter(x => !suyos.has(x.hid)), ...nuevos].sort((a, b) => b.en - a.en).slice(0, 60));
   }
   if (typeof datos.lugar?.nombre === 'string') guardar('lugar', { nombre: datos.lugar.nombre, descripcion: String(datos.lugar.descripcion || '') });
+  const c = datos.contacto;
+  if (typeof c?.nombre === 'string' && typeof c.numero === 'string') guardar('contacto', { nombre: c.nombre, numero: c.numero, mensaje: String(c.mensaje || '') });
   if (Array.isArray(datos.frases)) guardar('frases', [...new Set([...leer('frases', []), ...datos.frases.filter(x => typeof x === 'string')])]);
   if (Array.isArray(datos.palabras)) {
     const nuevas = datos.palabras.filter(p => p && typeof p.id === 'string' && typeof p.texto === 'string').map(p => ({ id: p.id, texto: p.texto, dibujo: typeof p.dibujo === 'string' ? p.dibujo : '' }));

@@ -2,7 +2,8 @@ import { h, toast, nuevoId, diaLocal } from './util.js';
 import { orbe, companero, nombres, selector } from './emociones.js';
 import { ajustes, entradas, guardarEntrada, borrarEntrada } from './datos.js';
 import { dictar, cancelarDictado, hablar, callar } from './voz.js';
-import { responder, detener, estado, alCambiarIA, esCrisis } from './ia.js';
+import { responder, detener, estado, alCambiarIA, esCrisis, temaDe } from './ia.js';
+import { tarjetaAlerta } from './alerta.js';
 import { derivar, rutaDe } from './derivar.js';
 import { tenir, borrador } from './hoy.js';
 
@@ -17,6 +18,15 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
   mensajes.forEach(m => globo(m.role, m.content));
 
   // Si lo que se dijo calza con una guía, aparece un botón para abrirla. Ante riesgo de vida solo va el mensaje de ayuda.
+  // Ante un tema delicado queda a la vista una tarjeta con botones de ayuda.
+  let alerta = null;
+  const alertar = t => {
+    const tema = t && temaDe(t);
+    if (!tema) return;
+    alerta?.remove();
+    alerta = tarjetaAlerta(tema);
+    globos.append(alerta);
+  };
   let boton = null;
   const ofrecer = t => {
     boton?.remove(); boton = null;
@@ -25,6 +35,7 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
     return n;
   };
   ofrecer(mensajes.findLast(m => m.role === 'user')?.content);
+  alertar(mensajes.filter(m => m.role === 'user').slice(-4).findLast(m => temaDe(m.content))?.content);
 
   const ayuda = h('p', { class: 'nota', 'aria-live': 'polite' });
   const campo = h('textarea', {
@@ -51,6 +62,7 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
     globo('user', t);
     mensajes.push({ role: 'user', content: t });
     alCambiar();
+    alertar(t);
   };
 
   const pintar = () => {
@@ -99,6 +111,7 @@ export function charla({ mensajes, contexto, alCambiar, saludo, soloFluida = fal
     alCambiar();
     const g = globo('assistant', '…');
     const guia = ofrecer(t);
+    alertar(t);
     bajar();
     let r;
     try {

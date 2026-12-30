@@ -10,6 +10,7 @@ import { escrito } from './datos.js';
 import { tenir } from './hoy.js';
 import { abrirTutorial } from './tutorial.js';
 import { listaAyuda } from './ayuda.js';
+import { formContacto } from './alerta.js';
 import { reprogramar } from './recordar.js';
 
 const lista = (titulo, id, opciones, valor, alCambiar) => h('label', { class: 'campo' }, titulo,
@@ -66,6 +67,9 @@ export function vistaAjustes(ir) {
     h('section', { class: 'panel' }, h('h2', {}, 'Accesibilidad'),
       casilla('Activar accesibilidad', 'accesible', ajustes.accesible, v => ajustar({ accesible: v })),
       h('p', { class: 'nota' }, 'De una vez: texto más grande, más contraste, botones más grandes, marcas ✓ en lo elegido, avisos que se ven y vibran, y poder escribir en las conversaciones.')),
+    h('section', { class: 'panel' }, h('h2', {}, 'Persona de confianza'),
+      h('p', { class: 'nota' }, 'Si aparece un tema delicado, podrás llamarle o escribirle con un toque. Nada se envía solo. Pregúntale antes si quiere serlo.'),
+      formContacto()),
     h('section', { class: 'panel' }, h('h2', {}, 'Pantalla'),
       casilla('Dejar los orbes quietos', 'quieto', ajustes.quieto, v => ajustar({ quieto: v })),
       lista('Tamaño del texto', 'escala', [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Muy grande']], ajustes.escala, v => ajustar({ escala: +v })),
@@ -81,10 +85,10 @@ export function vistaAjustes(ir) {
       h('div', { class: 'fila' }, h('button', { onclick: exportar }, 'Guardar copia'), h('button', { onclick: () => archivo.click() }, 'Restaurar copia'), archivo),
       h('button', {
         class: 'suave', onclick: async () => {
-          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, sesiones, frases, palabras y tu lugar tranquilo de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
+          const i = await avisar('¿Borrar todo el diario?', `Se borran todas las entradas, recordatorios, sesiones, frases, palabras, tu persona de confianza y tu lugar tranquilo de este ${nativo ? 'teléfono' : 'navegador'}. No se puede deshacer.`, ['No borrar', 'Borrar todo']);
           if (i !== 1) return;
           olvidarSesion();
-          for (const clave of ['entradas', 'borrador', 'recordatorios', 'hechos', 'frases', 'palabras', 'lugar']) guardar(clave, null);
+          for (const clave of ['entradas', 'borrador', 'recordatorios', 'hechos', 'frases', 'palabras', 'lugar', 'vaciado', 'contacto']) guardar(clave, null);
           await Promise.all([programar(COMPANIA, [], true), programar(RECORDATORIOS, [], true), limpiarCopias()]); // también los avisos ya puestos o mostrados
           await escrito();
           location.reload();

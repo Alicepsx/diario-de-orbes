@@ -405,3 +405,9 @@ dialog#tutorial .casilla { font-weight: 700 }
 /* Conversaciones guardadas: aparte de los orbes, con borde punteado y globo */
 .marca-charla { font-size: .8rem; line-height: 1 }
 .entrada.conversacion { border: 2px dashed var(--azul) }
+
+/* Ayuda ante temas delicados */
+.alerta { border: 3px solid var(--rosado); text-align: left; flex: none }
+.alerta h2 { margin: 0; font-size: 1.15rem }
+.alerta-botones { display: grid; gap: .5rem }
+.alerta a.accion { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: .5rem .9rem; border-radius: 999px; border: 2px solid var(--linea); background: var(--fondo); font-weight: 700; text-align: center; text-decoration: none; overflow-wrap: anywhere }

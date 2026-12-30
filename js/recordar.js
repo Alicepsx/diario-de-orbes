@@ -131,6 +131,12 @@ function listaHechos(repintar) {
     } }, 'Vaciar esta lista')));
 }
 
+// Lo que llega desde «Vaciar la cabeza», ya confirmado en pantalla.
+export async function anotarVarios(lista) {
+  guardarTodos([...recordatorios(), ...lista.map(e => ({ id: nuevoId(), texto: e.texto, tipo: e.tipo, fecha: local(e.fecha), repite: e.repite, dia: e.dia, pospuesto: null }))]);
+  if (nativo) { await pedirAvisos(); reprogramar(); }
+}
+
 // Tarjeta para «Hoy»: solo lo que toca, y poco.
 export function tarjetaHoy(ir) {
   const caja = h('div');

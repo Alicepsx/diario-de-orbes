@@ -7,12 +7,13 @@ import { vistaRecordar, iniciarRecordatorios } from './recordar.js';
 import { vistaAjustes } from './ajustes.js';
 import { vistaComunicar } from './comunicar.js';
 import { vistaRespirar } from './respirar.js';
+import { vistaVaciar } from './vaciar.js';
 import { reactivar } from './ia.js';
 import { tutorialSiEsNuevo } from './tutorial.js';
 import { nativo, iphone, App } from './nativo.js';
 import { despertarSonido } from './util.js';
 
-const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, recordar: vistaRecordar, compania: vistaCompania, comunicar: vistaComunicar, respirar: vistaRespirar, ajustes: vistaAjustes };
+const VISTAS = { hoy: vistaHoy, entrada: vistaEntrada, calendario: vistaCalendario, recordar: vistaRecordar, compania: vistaCompania, comunicar: vistaComunicar, respirar: vistaRespirar, vaciar: vistaVaciar, ajustes: vistaAjustes };
 const principal = document.getElementById('vista');
 let cerrar = null, actual = null;
 
@@ -26,7 +27,7 @@ export function ir(ruta, datos = {}) {
   principal.replaceChildren(r.el || r);
   principal.scrollTop = 0;
   principal.focus({ preventScroll: true });
-  const seccion = ruta === 'entrada' ? (datos.editando ? 'calendario' : 'hoy') : ruta;
+  const seccion = ruta === 'entrada' ? (datos.editando ? 'calendario' : 'hoy') : ruta === 'vaciar' ? 'hoy' : ruta;
   document.querySelectorAll('nav button').forEach(b =>
     b.dataset.ruta === seccion ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }

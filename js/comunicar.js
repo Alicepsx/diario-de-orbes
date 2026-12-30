@@ -5,6 +5,7 @@ import { ajustes, ajustar, leer, guardar } from './datos.js';
 import { hablar, dictar, hayDictado } from './voz.js';
 import { nativo, iphone } from './nativo.js';
 import { tenir } from './hoy.js';
+import { dilo } from './herramientas.js';
 
 const FRASES = ['Soy una persona sorda. Escríbeme, por favor.', 'Ahora no puedo hablar. Te respondo escribiendo.', '¿Puedes repetirlo más despacio?', 'Necesito un momento.', 'Necesito salir de aquí.', 'Sí', 'No', 'Gracias'];
 
@@ -44,6 +45,13 @@ export function vistaComunicar() {
       h('button', { class: 'suave', 'aria-label': 'Quitar la frase ' + f, onclick: () => { guardar('frases', frases().filter((_, j) => j !== i)); pintarPropias(); } }, 'Quitar'))));
     pintarPropias();
 
+    // Propone tres formas de decirlo. Nada suena hasta que la persona elija y toque «Decirlo».
+    const versiones = h('div', { class: 'pila', 'aria-live': 'polite' });
+    const proponer = () => {
+      if (!campo.value.trim()) return toast('Escribe la idea en pocas palabras. Por ejemplo: no puedo ir.');
+      versiones.replaceChildren(h('p', { class: 'nota' }, 'Elige una; después puedes cambiarla. Revisa que diga lo que quieres decir.'),
+        ...dilo(campo.value).map(v => h('button', { class: 'frase', onclick: () => { campo.value = v.texto; versiones.replaceChildren(); campo.focus(); } }, h('strong', {}, v.tono + ': '), v.texto)));
+    };
     const oido = h('p', { class: 'oido', 'aria-live': 'polite' });
     const escuchar = h('button', {
       onclick: () => {
@@ -59,6 +67,8 @@ export function vistaComunicar() {
         h('div', { class: 'fila' }, h('button', { class: 'fuerte', onclick: () => decir(campo.value) }, 'Decirlo'),
           h('button', { onclick: () => mostrar(campo.value) }, 'Mostrar en grande'),
           h('button', { class: 'suave', onclick: () => { campo.value = ''; campo.focus(); } }, 'Borrar')),
+        h('div', {}, h('button', { onclick: proponer }, 'Dilo por mí')),
+        versiones,
         h('div', {}, h('button', {
           class: 'suave', onclick: () => {
             const t = campo.value.trim();

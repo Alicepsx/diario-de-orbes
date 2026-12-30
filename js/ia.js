@@ -128,6 +128,22 @@ const CRISIS = /suicid|matarme|quitarme la vida|acabar con mi vida|no quiero (se
 export const esCrisis = t => CRISIS.test(t);
 export const TEXTO_CRISIS = 'Gracias por decirlo. Esto es importante y mereces a una persona contigo ahora, no solo una app. Si hay peligro inmediato, llama al número de emergencias de tu país. En Chile puedes llamar gratis al *4141; si hay peligro inmediato, al 131. Hay más líneas en Respirar, en «Líneas de ayuda». Fuera de Chile, en findahelpline.com. ¿Hay alguien de confianza a quien puedas llamar o escribir en este momento?';
 
+// En estos temas un modelo pequeño puede responder algo que dañe: van con un mensaje escrito y revisado.
+const DELICADOS = [
+  [/no quiero comer|dej(ar|é|e|o|ó) de comer|asco (a |de )?mi cuerpo|odio mi cuerpo|me veo gord|estoy gord|vomit(o|ar|é|ando)|atrac[oó]n|purg(o|ar|arme)\b|no (he )?com(o|ido) (nada )?(hace|en) /i,
+    'Gracias por contarme. Con la comida y el cuerpo no quiero improvisar: mereces que te acompañe alguien que sepa. ¿Puedes contárselo hoy a una persona de confianza o a un profesional de salud? En Chile, Salud Responde atiende al 600 360 7777. Si te sientes muy mal, con desmayos o mareos, llama al 131.'],
+  [/me (pega|pegan|golpea|golpean|amenaza|amenazan|viol[oó]|violaron)(?![a-z])(?! (el sol|fuerte))|abus(o|a|an|aron|ó) (de m[ií]|sexual)|me toc(a|an|ó|aron) sin|violencia en (mi )?casa|tengo miedo de (mi pareja|mi pap[aá]|mi mam[aá])/i,
+    'Lo que cuentas es serio y no es tu culpa. No quiero improvisar con esto. Si hay peligro ahora, llama al 133 (Carabineros) o pide ayuda a alguien cerca; si hay lesiones, al 131. En Chile, el 149 orienta en violencia en la familia y el 1455 en violencia contra las mujeres. Si tienes menos de 18, puedes llamar al 147. ¿Hay una persona de confianza a quien puedas contárselo hoy?'],
+  [/sobredosis|pastillas de m[aá]s|tom[eé] (muchas|demasiadas) pastillas|me pas[eé] con (las pastillas|la droga|el alcohol)/i,
+    'Esto puede ser urgente. Llama ahora al 131 y no te quedes a solas: avisa a alguien cerca. No esperes a sentirte peor.'],
+  [/(oigo|escucho|estoy oyendo|estoy escuchando) voces|voces (en mi cabeza|que me (dicen|hablan|mandan))/i,
+    'Gracias por decirlo. No quiero improvisar con esto: es importante hablarlo pronto con un profesional de salud. En Chile, Salud Responde atiende al 600 360 7777. Si las voces te piden hacerte daño o te asustan mucho, llama al *4141 o al 131.'],
+];
+export const delicado = t => DELICADOS.find(([r]) => r.test(t))?.[1] ?? null;
+const TEMAS = ['comida', 'violencia', 'sobredosis', 'voces']; // en el mismo orden que DELICADOS
+export const temaDe = t => esCrisis(t) ? 'crisis' : TEMAS[DELICADOS.findIndex(([r]) => r.test(t))] ?? null;
+const SEGUIMOS = 'Sigo aquí contigo. Sobre lo que me contaste prefiero no improvisar. ¿Hay alguien de confianza o un profesional a quien puedas escribirle hoy? Las líneas de ayuda están en Respirar.';
+
 const azar = l => l[Math.floor(Math.random() * l.length)];
 function respuestaSencilla(texto, tarea) {
   if (tarea) return azar([
@@ -165,6 +181,9 @@ let turno = Promise.resolve();
 export function responder(mensajes, { emociones = '', tarea = '', pasos = '', guia = '' } = {}, parcial = () => {}, sigue = () => true) {
   const ultimo = mensajes.at(-1).content;
   if (esCrisis(ultimo)) return Promise.resolve(TEXTO_CRISIS);
+  if (delicado(ultimo)) return Promise.resolve(delicado(ultimo));
+  // Mientras el tema sigue reciente, tampoco se deja al modelo.
+  if (mensajes.filter(m => m.role === 'user').slice(-4, -1).some(m => esCrisis(m.content) || delicado(m.content))) return Promise.resolve(SEGUIMOS);
   if (!motor) return Promise.resolve(guia ? 'Te escucho. Aquí abajo tienes una guía; ábrela cuando quieras.' : respuestaSencilla(ultimo, tarea));
   const trabajo = async () => {
     if (!sigue() || !motor) return '';

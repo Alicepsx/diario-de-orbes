@@ -7,6 +7,7 @@ import { nativo, Diario } from './nativo.js';
 import { dictar, hayDictado, cancelarDictado, hablar } from './voz.js';
 import { charla, vistaConversar } from './charla.js';
 import { borrador, tenir } from './hoy.js';
+import { pasosPara } from './herramientas.js';
 
 const MIN = 60000;
 let s = leer('sesion', null), irA = () => {}, refrescar = null, bloqueo = null;
@@ -157,14 +158,25 @@ let modo = 'hacer';
 const modos = ir => h('div', { class: 'opciones seg modos extra', role: 'group', 'aria-label': 'Qué quieres hacer' },
   [['hacer', 'Hacer algo'], ['conversar', 'Conversar']].map(([v, t]) => h('button', { 'aria-pressed': String(v === modo), onclick: () => ir('compania', { modo: v }) }, t)));
 
-function preparar(ir) {
+function preparar(ir, inicial = '') {
   tenir(borrador().emociones);
   const o = { min: 25, estilo: 'suave', cada: 5 };
   const pasos = [];
-  const tarea = campoVoz({ id: 'tarea', placeholder: 'Por ejemplo: doblar la ropa' });
+  const tarea = campoVoz({ id: 'tarea', placeholder: 'Por ejemplo: doblar la ropa', value: inicial });
   const ayuda = h('p', { class: 'nota', role: 'alert' });
   const lista = h('ul', { class: 'pasos' });
-  const pintar = () => lista.replaceChildren(...pasos.map((p, i) => h('li', {}, p, h('button', { class: 'suave', onclick: () => { pasos.splice(i, 1); pintar(); } }, 'Quitar'))));
+  const pintar = () => lista.replaceChildren(...pasos.map((p, i) => h('li', {}, p, h('span', {},
+    h('button', { class: 'suave', 'aria-label': 'Cambiar ' + p, onclick: () => { paso.campo.value = p; pasos.splice(i, 1); pintar(); paso.campo.focus(); } }, 'Cambiar'),
+    h('button', { class: 'suave', 'aria-label': 'Quitar ' + p, onclick: () => { pasos.splice(i, 1); pintar(); } }, 'Quitar')))));
+  const notaPasos = h('p', { class: 'nota', 'aria-live': 'polite' });
+  const proponer = () => {
+    const t = tarea.campo.value.trim();
+    if (!t) { notaPasos.textContent = 'Primero dime qué vas a hacer, arriba.'; tarea.campo.focus(); return; }
+    const r = pasosPara(t);
+    pasos.splice(0, pasos.length, ...r.pasos);
+    notaPasos.textContent = r.conocida ? 'Cambia o quita lo que no te sirva.' : 'No conozco esa tarea: te dejo pasos generales para que los cambies.';
+    pintar();
+  };
   const agregar = () => { const t = paso.campo.value.trim(); if (t) { pasos.push(t); paso.campo.value = ''; pintar(); } };
   const paso = campoVoz({ id: 'paso', placeholder: 'Un paso muy pequeño', 'aria-label': 'Nuevo paso' }, agregar);
   const cada = h('label', { class: 'campo' }, 'Pasar a verte cada',
@@ -181,7 +193,7 @@ function preparar(ir) {
         h('p', { class: 'nota' }, 'Se apoya sobre todo en la experiencia de la comunidad; todavía hay poca investigación. No es un tratamiento, y si no te funciona, no es tu culpa.'))),
     h('label', { class: 'campo', for: 'tarea' }, '¿Qué vas a hacer?'), tarea.el,
     h('details', {}, h('summary', {}, 'Dividirlo en pasos pequeños'),
-      h('div', { class: 'pila' }, lista, paso.el, h('div', {}, h('button', { onclick: agregar }, 'Añadir paso')))),
+      h('div', { class: 'pila' }, h('div', {}, h('button', { class: 'fuerte', onclick: proponer }, 'Proponerme pasos')), notaPasos, lista, paso.el, h('div', {}, h('button', { onclick: agregar }, 'Añadir paso')))),
     h('h2', {}, '¿Cuánto tiempo?'),
     elegir([[5, '5 min'], [15, '15 min'], [25, '25 min'], [45, '45 min'], [0, 'Sin límite']], o.min, v => { o.min = v; }),
     h('h2', {}, '¿Cómo te acompaño?'),
@@ -289,7 +301,7 @@ export function vistaCompania(ir, datos = {}) {
   else if (datos.modo) modo = datos.modo;
   // Con una sesión en marcha se vuelve a ella; dentro ya se puede conversar.
   if (s && !datos.entrada) return enSesion();
-  if (modo !== 'conversar') return { el: preparar(ir), cerrar: cancelarDictado };
+  if (modo !== 'conversar') return { el: preparar(ir, datos.tarea), cerrar: cancelarDictado };
   const c = vistaConversar(ir, datos);
   if (!s) c.el.prepend(modos(ir));
   return c;
